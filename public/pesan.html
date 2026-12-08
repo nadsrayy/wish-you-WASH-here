@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pesan Laundry · Wish You WASH Here</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+
+    <!-- font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- icon awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- css -->
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body class="nota-page">
+    <header class="nota-top lebar">
+      <a href="index.html" class="logo">Wish You <span>WASH</span> Here</a>
+      <a href="nota.html" class="btn btn-kecil"><i class="fa-solid fa-magnifying-glass"></i> Lacak Pesanan</a>
+    </header>
+
+    <main class="pesan-wrap" id="halamanPesan">
+      <div class="pesan-judul">
+        <h1 class="judul">Pesan Laundry</h1>
+        <p>Tanpa daftar akun. Isi form, cucianmu kami jemput atau kamu antar sendiri.</p>
+      </div>
+
+      <form class="pesan-grid" id="formPesan" onsubmit="kirimPesanan(event)">
+        <div class="panel">
+          <div class="blok">
+            <p class="blok-judul">1. Cara kirim cucian</p>
+            <div class="pilihan">
+              <label><input type="radio" name="cara" value="jemput" checked /><span><i class="fa-solid fa-truck-fast"></i> Dijemput</span></label>
+              <label><input type="radio" name="cara" value="antar" /><span><i class="fa-solid fa-person-walking"></i> Antar sendiri ke outlet</span></label>
+            </div>
+          </div>
+
+          <div class="blok">
+            <p class="blok-judul">2. Layanan</p>
+            <div class="pilihan" id="pilihLayanan"></div>
+          </div>
+
+          <div class="blok">
+            <p class="blok-judul">3. Perkiraan berat</p>
+            <div class="stepper">
+              <button type="button" onclick="ubahBerat(-1)" aria-label="Kurangi">−</button>
+              <input type="number" id="berat" value="4" min="1" max="50" step="0.5" aria-label="Perkiraan berat" />
+              <span id="satuan">kg</span>
+              <button type="button" onclick="ubahBerat(1)" aria-label="Tambah">+</button>
+            </div>
+            <p class="muted" style="margin-top: 6px">Belum tahu? 1 kg kira-kira 4–5 kaos. Berat pasti ditimbang di outlet.</p>
+            <label class="cek" style="margin-top: 10px"><input type="checkbox" id="parfum" /> Parfum premium (+Rp1.000 per kg/pcs)</label>
+          </div>
+
+          <div class="blok">
+            <p class="blok-judul">4. Data kamu</p>
+            <div class="dua-kolom">
+              <div class="field">
+                <label for="nama">Nama</label>
+                <input id="nama" class="input" required />
+              </div>
+              <div class="field">
+                <label for="wa">No. WhatsApp</label>
+                <input id="wa" class="input" type="tel" placeholder="08xxxxxxxxxx" pattern="[0-9+ ]{9,16}" required />
+              </div>
+            </div>
+            <div class="field" id="alamatBox">
+              <label for="alamat">Alamat jemput</label>
+              <textarea id="alamat" class="input" rows="2" placeholder="Nama jalan, nomor rumah, patokan"></textarea>
+            </div>
+          </div>
+
+          <div class="blok" style="margin-bottom: 0">
+            <p class="blok-judul" id="judulJadwal">5. Jadwal jemput</p>
+            <div class="dua-kolom">
+              <div class="field">
+                <label for="tanggal">Tanggal</label>
+                <input id="tanggal" type="date" class="input" required />
+              </div>
+              <div class="field">
+                <label for="jam">Jam</label>
+                <select id="jam" class="input"></select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="catatan">Catatan (opsional)</label>
+              <input id="catatan" class="input" placeholder="Contoh: ada jaket tebal, tolong pisah baju putih" />
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel ringkasan-order">
+          <p class="muted">Perkiraan biaya</p>
+          <p class="total-besar" id="total">Rp0</p>
+          <ul class="rincian" id="rincian"></ul>
+          <p class="muted">Harga final mengikuti hasil timbang. Bayar setelah nota keluar: QRIS, transfer, atau tunai.</p>
+          <button type="submit" class="btn btn-maroon btn-full" style="margin-top: 16px"><i class="fa-solid fa-paper-plane"></i> Kirim Pesanan</button>
+        </aside>
+      </form>
+    </main>
+
+    <script src="js/database.js"></script>
+    <script src="js/pesan.js"></script>
+  </body>
+</html>

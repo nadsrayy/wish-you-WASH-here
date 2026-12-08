@@ -1,4 +1,4 @@
-// db.js
+// database.js
 // semua urusan data ada di sini.
 // sekarang masih pakai localStorage (mode demo),
 // nanti tinggal ganti isi fungsi-fungsinya ke supabase.
@@ -25,7 +25,12 @@ const HARGA_PARFUM = 1000;
 const AKUN_DEMO = { email: "kasir@wywh.id", password: "laundry123", nama: "Kasir WYWH" };
 
 const KUNCI_ORDER = "wywh_order";
+const KUNCI_PESANAN = "wywh_pesanan";
 const KUNCI_SESI = "wywh_sesi";
+
+// status pesanan online (sebelum jadi nota)
+const STATUS_PESANAN = ["Menunggu", "Diterima", "Dijemput", "Diproses"];
+const JAM_JEMPUT = ["08.00 – 10.00", "10.00 – 12.00", "13.00 – 15.00", "15.00 – 17.00", "18.00 – 20.00"];
 
 // ---------- bantuan ----------
 function rupiah(nilai) {
@@ -61,6 +66,11 @@ function formatWA(nomor) {
   return n;
 }
 
+// 4 angka terakhir no. wa, dipakai buat verifikasi pelanggan
+function empatDigit(nomor) {
+  return String(nomor).replace(/\D/g, "").slice(-4);
+}
+
 function escapeHTML(text) {
   const div = document.createElement("div");
   div.textContent = text ?? "";
@@ -90,6 +100,20 @@ function bacaSemua() {
 
 function simpanSemua(orders) {
   localStorage.setItem(KUNCI_ORDER, JSON.stringify(orders));
+}
+
+function bacaPesanan() {
+  const data = localStorage.getItem(KUNCI_PESANAN);
+  if (!data) {
+    const contoh = buatPesananContoh();
+    localStorage.setItem(KUNCI_PESANAN, JSON.stringify(contoh));
+    return contoh;
+  }
+  return JSON.parse(data);
+}
+
+function simpanPesanan(list) {
+  localStorage.setItem(KUNCI_PESANAN, JSON.stringify(list));
 }
 
 // ---------- fungsi yang dipakai halaman ----------
@@ -150,6 +174,14 @@ const db = {
     });
   },
 
+  // pelanggan bilang "sudah bayar", kasir tinggal cek & konfirmasi
+  async laporBayar(kode, metode = "QRIS") {
+    const order = await this.cariOrder(kode);
+    return this.ubahOrder(kode, {
+      bayar: { ...order.bayar, menunggu: { metode, waktu: new Date().toISOString() } },
+    });
+  },
+
   async catatPengingat(kode) {
     const order = await this.cariOrder(kode);
     return this.ubahOrder(kode, { pengingat: [...order.pengingat, new Date().toISOString()] });
@@ -167,7 +199,65 @@ const db = {
 
   async resetDemo() {
     localStorage.removeItem(KUNCI_ORDER);
+    localStorage.removeItem(KUNCI_PESANAN);
+    bacaPesanan();
     return bacaSemua();
+  },
+
+  // ---------- pesanan online ----------
+  async semuaPesanan() {
+    return bacaPesanan().sort((a, b) => new Date(b.dibuat) - new Date(a.dibuat));
+  },
+
+  async cariPesanan(kode) {
+    return bacaPesanan().find((p) => p.kode === String(kode).trim().toUpperCase()) || null;
+  },
+
+  async tambahPesanan(data) {
+    const list = bacaPesanan();
+    const nomorTerakhir = list.reduce((maks, p) => Math.max(maks, Number(p.kode.split("-")[1])), 0);
+    const sekarang = new Date().toISOString();
+
+    const pesanan = {
+      ...data,
+      kode: "PSN-" + String(nomorTerakhir + 1).padStart(3, "0"),
+      dibuat: sekarang,
+      status: "Menunggu",
+      riwayat: [{ status: "Menunggu", waktu: sekarang }],
+      alasanTolak: "",
+      notaKode: null,
+    };
+
+    list.push(pesanan);
+    simpanPesanan(list);
+    return pesanan;
+  },
+
+  async ubahStatusPesanan(kode, status, tambahan = {}) {
+    const list = bacaPesanan();
+    const i = list.findIndex((p) => p.kode === kode);
+    if (i === -1) return null;
+    list[i] = {
+      ...list[i],
+      ...tambahan,
+      status,
+      riwayat: [...list[i].riwayat, { status, waktu: new Date().toISOString() }],
+    };
+    simpanPesanan(list);
+    return list[i];
+  },
+
+  // cari pesanan/nota milik pelanggan, wajib cocok 4 digit akhir no. wa
+  async lacak(kode, empat) {
+    kode = String(kode).trim().toUpperCase();
+    let data = kode.startsWith("PSN") ? await this.cariPesanan(kode) : await this.cariOrder(kode);
+    if (!data || empatDigit(data.wa) !== String(empat).trim()) return null;
+
+    // pesanan yang sudah diproses langsung tampilkan notanya
+    if (kode.startsWith("PSN") && data.notaKode) {
+      return { jenis: "order", data: await this.cariOrder(data.notaKode), dariPesanan: data.kode };
+    }
+    return { jenis: kode.startsWith("PSN") ? "pesanan" : "order", data };
   },
 
   // login demo
@@ -190,6 +280,27 @@ const db = {
 };
 
 // ---------- data contoh ----------
+function buatPesananContoh() {
+  const lalu = (jam) => new Date(Date.now() - jam * 3600000).toISOString();
+  const besok = new Date(Date.now() + 86400000);
+  const tglBesok = `${besok.getFullYear()}-${String(besok.getMonth() + 1).padStart(2, "0")}-${String(besok.getDate()).padStart(2, "0")}`;
+
+  return [
+    {
+      kode: "PSN-001", dibuat: lalu(1), nama: "Wulan", wa: "081234500011",
+      layanan: "setrika", perkiraanBerat: 5, parfum: true, cara: "jemput",
+      alamat: "Jl. Melati No. 12, dekat masjid", tanggal: tglBesok, jam: JAM_JEMPUT[1], catatan: "Ada 1 jaket tebal",
+      status: "Menunggu", riwayat: [{ status: "Menunggu", waktu: lalu(1) }], alasanTolak: "", notaKode: null,
+    },
+    {
+      kode: "PSN-002", dibuat: lalu(3), nama: "Reza", wa: "081234500012",
+      layanan: "express", perkiraanBerat: 2, parfum: false, cara: "antar",
+      alamat: "", tanggal: tglBesok, jam: JAM_JEMPUT[0], catatan: "",
+      status: "Diterima", riwayat: [{ status: "Menunggu", waktu: lalu(3) }, { status: "Diterima", waktu: lalu(2) }], alasanTolak: "", notaKode: null,
+    },
+  ];
+}
+
 function buatDataContoh() {
   // jam relatif dari sekarang, biar data contoh selalu "baru"
   const lalu = (hari, jam = 0) => {

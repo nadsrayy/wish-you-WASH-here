@@ -28,6 +28,7 @@
 
         <nav class="menu">
           <button class="aktif" data-hal="ringkasan" onclick="bukaHalaman('ringkasan')"><i class="fa-solid fa-house"></i> Ringkasan</button>
+          <button data-hal="pesanan" onclick="bukaHalaman('pesanan')"><i class="fa-solid fa-inbox"></i> Pesanan Masuk <span class="badge-angka" id="badgePesanan" hidden>0</span></button>
           <button data-hal="baru" onclick="bukaHalaman('baru')"><i class="fa-solid fa-plus"></i> Order Baru</button>
           <button data-hal="order" onclick="bukaHalaman('order')"><i class="fa-solid fa-list-check"></i> Daftar Order</button>
           <button data-hal="rekap" onclick="bukaHalaman('rekap')"><i class="fa-solid fa-chart-column"></i> Rekap Harian</button>
@@ -73,10 +74,31 @@
           </div>
         </section>
 
+        <!-- pesanan masuk (dari web) -->
+        <section class="halaman" id="hal-pesanan" hidden>
+          <div class="topbar-app">
+            <div>
+              <h1 class="judul">Pesanan Masuk</h1>
+              <p class="muted">Pesanan dari pelanggan lewat web. Terima, jemput, lalu proses jadi order di outlet.</p>
+            </div>
+          </div>
+
+          <div class="alat">
+            <div class="filter" id="filterPesanan"></div>
+          </div>
+
+          <div class="order-list" id="daftarPesanan"></div>
+        </section>
+
         <!-- order baru -->
         <section class="halaman" id="hal-baru" hidden>
           <div class="topbar-app">
             <h1 class="judul">Order Baru</h1>
+          </div>
+
+          <div class="info-proses" id="infoProses" hidden>
+            <span><i class="fa-solid fa-inbox"></i> Memproses pesanan <b id="infoProsesKode"></b>. Timbang dan hitung item, lalu simpan.</span>
+            <button type="button" class="btn btn-kecil" onclick="batalProses()">Batal</button>
           </div>
 
           <form class="order-baru" id="formOrder" onsubmit="simpanOrder(event)">
@@ -200,7 +222,7 @@
 
     <div class="toast" id="toast"></div>
 
-    <script src="js/db.js"></script>
+    <script src="js/database.js"></script>
     <script src="js/dashboard.js"></script>
   </body>
 </html>

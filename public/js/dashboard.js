@@ -6,6 +6,8 @@ if (!sesi) location.href = "login.html";
 
 let halamanAktif = "ringkasan";
 let filterAktif = "Semua";
+let filterPesanan = "Menunggu";
+let pesananDiproses = null; // kode PSN yang sedang dibuat jadi order
 
 // ---------- umum ----------
 function bukaHalaman(nama) {
@@ -17,6 +19,8 @@ function bukaHalaman(nama) {
 }
 
 function muatHalaman() {
+  hitungBadge();
+  if (halamanAktif === "pesanan") tampilPesanan();
   if (halamanAktif === "ringkasan") tampilRingkasan();
   if (halamanAktif === "order") tampilDaftar();
   if (halamanAktif === "rekap") tampilRekap();
@@ -39,8 +43,9 @@ function totalItem(order) {
   return order.items.reduce((jml, i) => jml + i.qty, 0);
 }
 
-function linkNota(kode) {
-  return new URL("nota.html", location.href).href + "?kode=" + kode;
+// link nota + 4 digit wa, biar pelanggan langsung bisa buka
+function linkNota(o) {
+  return new URL("nota.html", location.href).href + `?kode=${o.kode}&t=${empatDigit(o.wa)}`;
 }
 
 function keluar() {
@@ -83,7 +88,13 @@ function barisOrder(o) {
       </div>
       <div class="order-badge">
         <span class="badge ${kelasStatus(o.status)}">${o.status}</span>
-        <span class="badge ${o.bayar.lunas ? "lunas" : "belum-lunas"}">${o.bayar.lunas ? "Lunas · " + o.bayar.metode : "Belum lunas"}</span>
+        ${
+          o.bayar.lunas
+            ? `<span class="badge lunas">Lunas · ${o.bayar.metode}</span>`
+            : o.bayar.menunggu
+              ? `<span class="badge cek-bayar">Cek bayar · ${o.bayar.menunggu.metode}</span>`
+              : `<span class="badge belum-lunas">Belum lunas</span>`
+        }
       </div>
       <div class="order-aksi">
         ${tombolUtama}
@@ -135,9 +146,15 @@ async function tampilRingkasan() {
   const perlu = orders.filter((o) => o.status === "Siap Diambil" || (!o.bayar.lunas && o.status !== "Selesai"));
   perlu.sort((a, b) => (a.status === "Siap Diambil" ? -1 : 1) - (b.status === "Siap Diambil" ? -1 : 1));
 
-  document.getElementById("perluTindakan").innerHTML = perlu.length
-    ? perlu.map(barisOrder).join("")
-    : `<p class="kosong">Semua beres! Tidak ada yang perlu ditindak.</p>`;
+  // laporan bayar dari pelanggan didahulukan
+  perlu.sort((a, b) => (b.bayar.menunggu ? 1 : 0) - (a.bayar.menunggu ? 1 : 0));
+
+  const pesananBaru = (await db.semuaPesanan()).filter((p) => p.status === "Menunggu");
+
+  document.getElementById("perluTindakan").innerHTML =
+    pesananBaru.length || perlu.length
+      ? pesananBaru.map(barisPesanan).join("") + perlu.map(barisOrder).join("")
+      : `<p class="kosong">Semua beres! Tidak ada yang perlu ditindak.</p>`;
 }
 
 // ---------- daftar order ----------
@@ -203,11 +220,16 @@ async function bukaDetail(kode) {
   if (!o.bayar.lunas) {
     tombol += `<button class="btn" onclick="bukaBayar('${o.kode}')"><i class="fa-solid fa-wallet"></i> Terima Bayar</button>`;
   }
-  tombol += `<a class="btn" href="${linkNota(o.kode)}" target="_blank"><i class="fa-solid fa-receipt"></i> Lihat Nota</a>`;
+  tombol += `<a class="btn" href="${linkNota(o)}" target="_blank"><i class="fa-solid fa-receipt"></i> Lihat Nota</a>`;
+
+  const infoBayar = o.bayar.menunggu
+    ? `<p class="info-bayar"><i class="fa-solid fa-circle-info"></i> Pelanggan lapor sudah bayar via ${o.bayar.menunggu.metode} (${jamSaja(o.bayar.menunggu.waktu)}). Cek mutasi, lalu konfirmasi.</p>`
+    : "";
 
   bukaModal(
     o.kode,
     `
+    ${infoBayar}
     <ul class="info-list">
       <li><span>Pelanggan</span><b>${escapeHTML(o.nama)} · ${escapeHTML(o.wa)}</b></li>
       <li><span>Layanan</span><b>${l.nama} · ${angka(o.berat)} ${l.satuan}</b></li>
@@ -247,7 +269,7 @@ async function kirimNota(kode) {
     `Rincian (${totalItem(o)} item):\n${rincian}\n\n` +
     `Total: ${rupiah(o.total)}\n` +
     `Pembayaran: ${o.bayar.lunas ? "Lunas (" + o.bayar.metode + ")" : "Bayar saat ambil"}\n\n` +
-    `Cek status cucian di sini:\n${linkNota(o.kode)}`;
+    `Cek status & bayar online di sini:\n${linkNota(o)}`;
 
   bukaWA(o.wa, pesan);
 }
@@ -270,10 +292,10 @@ async function kirimPengingat(kode) {
 }
 
 // ---------- pembayaran ----------
-function pilihanMetode(nama) {
+function pilihanMetode(nama, awal = "QRIS") {
   return `
     <div class="pilihan">
-      ${METODE.map((m, i) => `<label><input type="radio" name="${nama}" value="${m}" ${i === 0 ? "checked" : ""} /><span>${m}</span></label>`).join("")}
+      ${METODE.map((m) => `<label><input type="radio" name="${nama}" value="${m}" ${m === awal ? "checked" : ""} /><span>${m}</span></label>`).join("")}
     </div>
     <div class="field" style="margin-top: 12px">
       <label for="${nama}Ref">No. referensi (opsional)</label>
@@ -290,7 +312,7 @@ async function bukaBayar(kode) {
     <p>${o.kode} · ${escapeHTML(o.nama)}</p>
     <p class="total-besar">${rupiah(o.total)}</p>
     <p class="blok-judul" style="margin-top: 14px">Metode</p>
-    ${pilihanMetode("metodeBayar")}
+    ${pilihanMetode("metodeBayar", o.bayar.menunggu?.metode)}
     <div class="modal-aksi">
       <button class="btn btn-maroon" onclick="simpanBayar('${o.kode}')"><i class="fa-solid fa-check"></i> Tandai Lunas</button>
       <button class="btn" onclick="bukaDetail('${o.kode}')">Kembali</button>
@@ -341,7 +363,7 @@ async function bukaSerahkan(kode) {
     ${
       o.bayar.lunas
         ? `<p class="muted" style="margin-top: 14px">Pembayaran: lunas (${o.bayar.metode})</p>`
-        : `<p class="blok-judul" style="margin-top: 18px">Pembayaran ${rupiah(o.total)}</p>${pilihanMetode("metodeSerah")}`
+        : `<p class="blok-judul" style="margin-top: 18px">Pembayaran ${rupiah(o.total)}</p>${pilihanMetode("metodeSerah", o.bayar.menunggu?.metode || "Tunai")}`
     }
 
     <div class="modal-aksi">
@@ -524,6 +546,11 @@ async function simpanOrder(e) {
         : { lunas: true, metode: bayar, referensi: document.getElementById("oRef").value.trim(), waktu: sekarang },
   });
 
+  if (pesananDiproses) {
+    await db.ubahStatusPesanan(pesananDiproses, "Diproses", { notaKode: order.kode });
+    batalProses();
+  }
+
   // kosongkan form
   document.getElementById("formOrder").reset();
   itemBaru = [];
@@ -536,11 +563,179 @@ async function simpanOrder(e) {
     <p>${escapeHTML(order.nama)} · ${rupiah(order.total)} · ${order.items.reduce((j, i) => j + i.qty, 0)} item</p>
     <div class="modal-aksi">
       <button class="btn btn-lime" onclick="kirimNota('${order.kode}')"><i class="fa-brands fa-whatsapp"></i> Kirim Nota ke WA</button>
-      <a class="btn" href="${linkNota(order.kode)}" target="_blank"><i class="fa-solid fa-receipt"></i> Lihat Nota</a>
+      <a class="btn" href="${linkNota(order)}" target="_blank"><i class="fa-solid fa-receipt"></i> Lihat Nota</a>
       <button class="btn btn-maroon" onclick="tutupModal()">Order Baru Lagi</button>
     </div>
   `
   );
+}
+
+// ---------- pesanan masuk ----------
+async function hitungBadge() {
+  const jumlah = (await db.semuaPesanan()).filter((p) => p.status === "Menunggu").length;
+  const badge = document.getElementById("badgePesanan");
+  badge.textContent = jumlah;
+  badge.hidden = jumlah === 0;
+}
+
+function barisPesanan(p) {
+  const l = LAYANAN[p.layanan];
+  let tombol = "";
+
+  if (p.status === "Menunggu") {
+    tombol = `
+      <button class="btn btn-lime btn-kecil" onclick="terimaPesanan('${p.kode}')"><i class="fa-solid fa-check"></i> Terima</button>
+      <button class="btn btn-kecil" onclick="bukaTolak('${p.kode}')">Tolak</button>`;
+  } else if (p.status === "Diterima" && p.cara === "jemput") {
+    tombol = `<button class="btn btn-pink btn-kecil" onclick="jemputPesanan('${p.kode}')"><i class="fa-solid fa-truck-fast"></i> Jemput</button>`;
+  }
+  if (p.status === "Diterima" || p.status === "Dijemput") {
+    tombol += `<button class="btn btn-maroon btn-kecil" onclick="prosesPesanan('${p.kode}')"><i class="fa-solid fa-scale-balanced"></i> Proses</button>`;
+  }
+  if (p.status === "Diproses") {
+    tombol = `<button class="btn btn-kecil" onclick="bukaHalaman('order'); document.getElementById('cariOrder').value='${p.notaKode}'; tampilDaftar()">Nota ${p.notaKode}</button>`;
+  }
+
+  return `
+    <article class="order-row">
+      <div>
+        <p class="order-kode">${p.kode}</p>
+        <p class="muted">${tanggalPendek(p.dibuat)}, ${jamSaja(p.dibuat)}</p>
+      </div>
+      <div>
+        <p class="order-nama">${escapeHTML(p.nama)}</p>
+        <p class="muted">${escapeHTML(p.wa)}</p>
+      </div>
+      <div class="order-layanan">
+        <p>${l.nama} · ±${angka(p.perkiraanBerat)} ${l.satuan}</p>
+        <p class="muted">${p.cara === "jemput" ? "Jemput" : "Antar sendiri"} · ${tanggalPendek(p.tanggal + "T12:00:00")}, ${p.jam}</p>
+      </div>
+      <div class="order-badge">
+        <span class="badge st-${p.status.toLowerCase()}">${p.status === "Menunggu" ? "Pesanan baru" : p.status}</span>
+      </div>
+      <div class="order-aksi">
+        ${tombol}
+        <button class="btn btn-kecil" onclick="detailPesanan('${p.kode}')">Detail</button>
+      </div>
+    </article>
+  `;
+}
+
+async function tampilPesanan() {
+  const pilihan = ["Menunggu", "Diterima", "Dijemput", "Diproses", "Ditolak", "Semua"];
+  document.getElementById("filterPesanan").innerHTML = pilihan
+    .map((p) => `<button class="${p === filterPesanan ? "aktif" : ""}" onclick="filterPesanan='${p}'; tampilPesanan()">${p === "Menunggu" ? "Baru" : p}</button>`)
+    .join("");
+
+  let list = await db.semuaPesanan();
+  if (filterPesanan !== "Semua") list = list.filter((p) => p.status === filterPesanan);
+
+  document.getElementById("daftarPesanan").innerHTML = list.length
+    ? list.map(barisPesanan).join("")
+    : `<p class="kosong">Belum ada pesanan di sini.</p>`;
+}
+
+async function detailPesanan(kode) {
+  const p = await db.cariPesanan(kode);
+  const l = LAYANAN[p.layanan];
+  const h = hitungHarga({ layanan: p.layanan, berat: p.perkiraanBerat, parfum: p.parfum, antar: p.cara === "jemput" });
+
+  bukaModal(
+    p.kode,
+    `
+    <ul class="info-list">
+      <li><span>Pelanggan</span><b>${escapeHTML(p.nama)} · ${escapeHTML(p.wa)}</b></li>
+      <li><span>Layanan</span><b>${l.nama} · ±${angka(p.perkiraanBerat)} ${l.satuan}${p.parfum ? " + parfum" : ""}</b></li>
+      <li><span>Cara</span><b>${p.cara === "jemput" ? "Dijemput" : "Antar sendiri ke outlet"}</b></li>
+      <li><span>Jadwal</span><b>${tanggalPanjang(p.tanggal + "T12:00:00")}, ${p.jam}</b></li>
+      ${p.cara === "jemput" ? `<li><span>Alamat</span><b>${escapeHTML(p.alamat)}</b></li>` : ""}
+      ${p.catatan ? `<li><span>Catatan</span><b>${escapeHTML(p.catatan)}</b></li>` : ""}
+      <li><span>Perkiraan biaya</span><b>${rupiah(h.total)}</b></li>
+      <li><span>Status</span><b>${p.status}${p.alasanTolak ? " · " + escapeHTML(p.alasanTolak) : ""}</b></li>
+    </ul>
+    <div class="modal-aksi">
+      <button class="btn btn-lime" onclick="chatPelanggan('${p.kode}')"><i class="fa-brands fa-whatsapp"></i> Chat Pelanggan</button>
+    </div>
+  `
+  );
+}
+
+async function chatPelanggan(kode) {
+  const p = await db.cariPesanan(kode);
+  bukaWA(p.wa, `Halo ${p.nama}, ini dari ${NAMA_TOKO} soal pesanan ${p.kode}.`);
+}
+
+function linkLacak(p) {
+  return new URL("nota.html", location.href).href + `?kode=${p.kode}&t=${empatDigit(p.wa)}`;
+}
+
+async function terimaPesanan(kode) {
+  const p = await db.ubahStatusPesanan(kode, "Diterima");
+  const jadwal = `${tanggalPanjang(p.tanggal + "T12:00:00")}, ${p.jam}`;
+
+  bukaWA(
+    p.wa,
+    `Halo ${p.nama}, pesanan laundry ${p.kode} sudah kami terima 🫧\n\n` +
+      (p.cara === "jemput" ? `Kurir akan menjemput ke alamatmu pada ${jadwal}.` : `Silakan antar cucian ke outlet pada ${jadwal}.`) +
+      `\n\nLacak pesanan:\n${linkLacak(p)}`
+  );
+  toast(`${kode} diterima`);
+  muatHalaman();
+}
+
+function bukaTolak(kode) {
+  bukaModal(
+    "Tolak " + kode,
+    `
+    <div class="field">
+      <label for="alasanTolak">Alasan (dikirim ke pelanggan)</label>
+      <textarea id="alasanTolak" class="input" rows="2" placeholder="Contoh: jadwal jemput penuh, bisa pilih jam lain?"></textarea>
+    </div>
+    <div class="modal-aksi">
+      <button class="btn btn-maroon" onclick="tolakPesanan('${kode}')">Tolak Pesanan</button>
+      <button class="btn" onclick="tutupModal()">Batal</button>
+    </div>
+  `
+  );
+}
+
+async function tolakPesanan(kode) {
+  const alasan = document.getElementById("alasanTolak").value.trim();
+  const p = await db.ubahStatusPesanan(kode, "Ditolak", { alasanTolak: alasan });
+  bukaWA(p.wa, `Halo ${p.nama}, mohon maaf pesanan ${p.kode} belum bisa kami terima.${alasan ? "\nAlasan: " + alasan : ""}\n\nSilakan pesan ulang atau balas chat ini ya.`);
+  tutupModal();
+  toast(`${kode} ditolak`);
+  muatHalaman();
+}
+
+async function jemputPesanan(kode) {
+  const p = await db.ubahStatusPesanan(kode, "Dijemput");
+  bukaWA(p.wa, `Halo ${p.nama}, kurir kami sedang menuju alamatmu untuk menjemput cucian (${p.kode}). Mohon disiapkan ya 🙏`);
+  toast(`${kode} sedang dijemput`);
+  muatHalaman();
+}
+
+// buka form order baru, data pelanggan sudah terisi
+async function prosesPesanan(kode) {
+  const p = await db.cariPesanan(kode);
+  pesananDiproses = kode;
+  bukaHalaman("baru");
+
+  document.getElementById("oNama").value = p.nama;
+  document.getElementById("oWa").value = p.wa;
+  document.querySelector(`#oLayanan input[value="${p.layanan}"]`).checked = true;
+  document.getElementById("oBerat").value = p.perkiraanBerat;
+  document.getElementById("oParfum").checked = p.parfum;
+  document.getElementById("oAntar").checked = p.cara === "jemput";
+
+  document.getElementById("infoProsesKode").textContent = kode;
+  document.getElementById("infoProses").hidden = false;
+  hitungOrder();
+}
+
+function batalProses() {
+  pesananDiproses = null;
+  document.getElementById("infoProses").hidden = true;
 }
 
 // ---------- rekap harian ----------

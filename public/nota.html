@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nota Laundry · Wish You WASH Here</title>
+    <title>Lacak Pesanan · Wish You WASH Here</title>
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
 
     <!-- font -->
@@ -23,12 +23,42 @@
   <body class="nota-page">
     <header class="nota-top">
       <a href="index.html" class="logo">Wish You <span>WASH</span> Here</a>
-      <a href="index.html" class="btn btn-kecil"><i class="fa-solid fa-house"></i> Beranda</a>
+      <a href="pesan.html" class="btn btn-kecil btn-lime"><i class="fa-solid fa-plus"></i> Pesan</a>
     </header>
 
     <main class="nota-wrap" id="isiNota"></main>
 
-    <script src="js/db.js"></script>
+    <!-- bayar jarak jauh -->
+    <dialog id="modalBayar">
+      <div class="modal-head">
+        <h2>Bayar <span id="bayarKode"></span></h2>
+        <button class="modal-tutup" onclick="modalBayar.close()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-isi">
+        <p class="muted">Total</p>
+        <p class="total-besar" id="bayarTotal">Rp0</p>
+
+        <div class="filter tab-bayar" style="margin: 14px 0">
+          <button type="button" data-metode="QRIS" onclick="pilihMetode('QRIS')">QRIS</button>
+          <button type="button" data-metode="Transfer" onclick="pilihMetode('Transfer')">Transfer Bank</button>
+        </div>
+
+        <div id="bayarQris" class="qris-box">
+          <img src="assets/img/qris-contoh.png" alt="Kode QRIS laundry" width="600" height="760" />
+          <p class="muted">Scan pakai m-banking atau e-wallet apa saja, lalu masukkan total di atas.</p>
+        </div>
+
+        <div id="bayarTransfer" hidden>
+          <p class="rekening" id="rekening"></p>
+          <p class="muted">Transfer sesuai total, lalu simpan bukti transfernya.</p>
+        </div>
+
+        <button class="btn btn-maroon btn-full" style="margin-top: 16px" onclick="sudahBayar()"><i class="fa-solid fa-check"></i> Saya Sudah Bayar</button>
+        <p class="muted" style="margin-top: 8px; text-align: center">Kasir akan mengecek pembayaranmu, lalu status berubah jadi Lunas.</p>
+      </div>
+    </dialog>
+
+    <script src="js/database.js"></script>
     <script src="js/nota.js"></script>
   </body>
 </html>

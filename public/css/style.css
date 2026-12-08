@@ -260,6 +260,34 @@ section {
   color: var(--maroon);
 }
 
+.nav-right .nav-login {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+}
+
+.nav-pesan {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 10px 22px;
+  border: 2px solid var(--maroon);
+  border-radius: 999px;
+  background: var(--lime);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.nav-pesan:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-hard);
+}
+
+.mobile-menu .nav-pesan {
+  justify-content: center;
+  margin: 6px 0 0;
+}
+
 /* logo */
 .logo,
 .footer-logo,
@@ -735,6 +763,11 @@ section {
   margin-top: 20px;
 }
 
+.check-form input.input-empat {
+  flex: 0 0 130px;
+  text-transform: none;
+}
+
 .check-form input {
   flex: 1;
   min-width: 0;
@@ -1044,7 +1077,7 @@ section {
   background: var(--cream);
 }
 
-/* hitung & jemput */
+/* hitung & pesan */
 .hitung {
   background: var(--maroon);
 }
@@ -1180,32 +1213,9 @@ section {
   opacity: 0.7;
 }
 
-.jemput {
-  display: grid;
-  gap: 10px;
-}
 
-.jemput[hidden] {
-  display: none;
-}
 
-.jemput input,
-.jemput textarea,
-.jemput select {
-  width: 100%;
-  font: inherit;
-  padding: 10px 12px;
-  border: 2px solid var(--maroon);
-  border-radius: 12px;
-  background: var(--white);
-  color: var(--maroon);
-}
 
-.jemput-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
 
 /* kartu hasil */
 .hasil-card {
@@ -1260,6 +1270,12 @@ section {
 .btn-full {
   width: 100%;
   margin-top: 18px;
+}
+
+.btn-garis {
+  background: transparent;
+  color: var(--maroon);
+  margin-top: 10px;
 }
 
 /* label baju */
@@ -1664,6 +1680,15 @@ section {
 }
 
 @media (max-width: 520px) {
+  .check-form {
+    flex-wrap: wrap;
+  }
+
+  .check-form input,
+  .check-form input.input-empat {
+    flex: 1 1 100%;
+  }
+
   .price-grid,
   .step-list,
   .footer-grid {
@@ -1678,9 +1703,6 @@ section {
     padding: 22px;
   }
 
-  .jemput-row {
-    grid-template-columns: 1fr;
-  }
 
   .logo {
     font-size: 1.15rem;

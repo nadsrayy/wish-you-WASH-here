@@ -34,12 +34,13 @@ navLinks.forEach((link) => {
   if (section) sectionObserver.observe(section);
 });
 
-// data diambil dari db.js
+// data diambil dari database.js
 const statusList = STATUS;
 
 // cek status cucian
-function fillNota(nota) {
+function fillNota(nota, empat) {
   document.getElementById("notaInput").value = nota;
+  document.getElementById("empatInput").value = empat;
   checkStatus();
 }
 
@@ -47,13 +48,29 @@ async function checkStatus(e) {
   if (e) e.preventDefault();
 
   const nota = document.getElementById("notaInput").value.trim().toUpperCase();
+  const empat = document.getElementById("empatInput").value.trim();
   const hasil = document.getElementById("statusResult");
-  const order = await db.cariOrder(nota);
+  const ketemu = await db.lacak(nota, empat);
 
-  if (!order) {
-    hasil.innerHTML = `<p class="status-error">Nota "${escapeHTML(nota)}" tidak ditemukan.</p>`;
+  if (!ketemu) {
+    hasil.innerHTML = `<p class="status-error">Kode atau 4 digit WhatsApp tidak cocok.</p>`;
     return;
   }
+
+  // pesanan yang belum ditimbang, belum punya nota
+  if (ketemu.jenis === "pesanan") {
+    const p = ketemu.data;
+    hasil.innerHTML = `
+      <div class="status-card">
+        <h3>${p.kode} · ${p.status === "Menunggu" ? "Menunggu konfirmasi" : p.status}</h3>
+        <p>Halo ${escapeHTML(p.nama)}! Pesananmu ${p.cara === "jemput" ? "dijadwalkan dijemput" : "menunggu diantar ke outlet"} ${tanggalPendek(p.tanggal + "T12:00:00")}, ${p.jam}.</p>
+        <a href="nota.html?kode=${p.kode}&t=${empat}" class="nota-link">Lihat detail pesanan <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    `;
+    return;
+  }
+
+  const order = ketemu.data;
 
   const posisi = statusList.indexOf(order.status);
 
@@ -71,10 +88,10 @@ async function checkStatus(e) {
 
   hasil.innerHTML = `
     <div class="status-card">
-      <h3>${nota} · ${order.status}</h3>
+      <h3>${order.kode} · ${order.status}</h3>
       <p>Halo ${escapeHTML(order.nama)}! ${l.nama}, ${jumlahItem} item · ${angka(order.berat)} ${l.satuan}.</p>
       <ol class="timeline">${timeline}</ol>
-      <a href="nota.html?kode=${nota}" class="nota-link">Lihat nota lengkap <i class="fa-solid fa-arrow-right"></i></a>
+      <a href="nota.html?kode=${order.kode}&t=${empat}" class="nota-link">Lihat nota lengkap <i class="fa-solid fa-arrow-right"></i></a>
     </div>
   `;
 }
@@ -102,31 +119,20 @@ const revealObserver = new IntersectionObserver(
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
 // ---------- hitung & jemput ----------
-const nomorWA = "6281234567890"; // ganti dengan nomor laundry
-
-const layanan = {
-  kering: { nama: "Cuci Kering", harga: 6000, satuan: "kg", hari: 2 },
-  setrika: { nama: "Cuci Setrika", harga: 7000, satuan: "kg", hari: 2 },
-  express: { nama: "Express 6 Jam", harga: 12000, satuan: "kg", jam: 6 },
-  bedcover: { nama: "Bed Cover", harga: 20000, satuan: "pcs", hari: 3 },
-};
-
-const ongkirJemput = 5000;
-const hargaParfum = 1000;
+// harga, ongkir, dan nomor wa ada di database.js
+const nomorWA = WA_TOKO;
+const layanan = LAYANAN;
+const ongkirJemput = ONGKIR;
+const hargaParfum = HARGA_PARFUM;
 
 const form = document.getElementById("hitungForm");
 
-function rupiah(nilai) {
-  return "Rp" + nilai.toLocaleString("id-ID");
-}
-
-// 4.5 jadi "4,5"
-function angka(nilai) {
-  return nilai.toLocaleString("id-ID");
+function kodeLayanan() {
+  return form.querySelector('input[name="layanan"]:checked').value;
 }
 
 function layananDipilih() {
-  return layanan[form.querySelector('input[name="layanan"]:checked').value];
+  return layanan[kodeLayanan()];
 }
 
 function ubahJumlah(arah) {
@@ -148,10 +154,6 @@ function hitung() {
   const jumlah = Math.max(1, Number(input.value) || 1);
 
   document.getElementById("satuan").textContent = pilih.satuan;
-  document.getElementById("jemputBox").hidden = !antar;
-
-  // field jemput wajib diisi kalau antar-jemput dicentang
-  ["nama", "alamat", "tanggal"].forEach((id) => (document.getElementById(id).required = antar));
 
   let total = pilih.harga * jumlah;
   let rincian = `<li><span>${pilih.nama} · ${angka(jumlah)} ${pilih.satuan}</span><span>${rupiah(pilih.harga * jumlah)}</span></li>`;
@@ -175,7 +177,6 @@ function hitung() {
   document.getElementById("total").textContent = rupiah(total);
   document.getElementById("rincian").innerHTML = rincian;
   document.getElementById("selesai").textContent = perkiraanSelesai(pilih);
-  document.getElementById("tombolWA").textContent = antar ? "Pesan Jemput via WhatsApp" : "Tanya via WhatsApp";
 
   return { pilih, jumlah, total, antar, parfum };
 }
@@ -198,34 +199,28 @@ function perkiraanSelesai(pilih) {
   return jadi.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" });
 }
 
-function kirimWA(e) {
+// lanjut ke halaman pesan, pilihan di kalkulator ikut terbawa
+function lanjutPesan(e) {
   e.preventDefault();
   const h = hitung();
-
-  const tambahan = [h.antar ? "Antar-jemput" : "", h.parfum ? "Parfum premium" : ""].filter(Boolean).join(", ") || "-";
-
-  let pesan =
-    `Halo Wish You WASH Here, saya mau laundry.\n\n` +
-    `Layanan: ${h.pilih.nama}\n` +
-    `Perkiraan: ${angka(h.jumlah)} ${h.pilih.satuan}\n` +
-    `Tambahan: ${tambahan}\n` +
-    `Estimasi: ${rupiah(h.total)}`;
-
-  if (h.antar) {
-    const tgl = new Date(document.getElementById("tanggal").value);
-    pesan +=
-      `\n\nJemput:\n` +
-      `Nama: ${document.getElementById("nama").value}\n` +
-      `Alamat: ${document.getElementById("alamat").value}\n` +
-      `Waktu: ${tgl.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}, ${document.getElementById("jam").value}`;
-  }
-
-  window.open(`https://wa.me/${nomorWA}?text=${encodeURIComponent(pesan)}`, "_blank");
+  const data = new URLSearchParams({
+    layanan: kodeLayanan(),
+    berat: h.jumlah,
+    parfum: h.parfum ? 1 : 0,
+    cara: h.antar ? "jemput" : "antar",
+  });
+  location.href = "pesan.html?" + data;
 }
 
-// tanggal jemput paling cepat hari ini
-const hariIni = new Date();
-document.getElementById("tanggal").min = new Date(hariIni.getTime() - hariIni.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+function tanyaWA() {
+  const h = hitung();
+  const pesan =
+    `Halo ${NAMA_TOKO}, saya mau tanya.\n\n` +
+    `Layanan: ${h.pilih.nama}\n` +
+    `Perkiraan: ${angka(h.jumlah)} ${h.pilih.satuan}\n` +
+    `Estimasi: ${rupiah(h.total)}`;
+  window.open(`https://wa.me/${nomorWA}?text=${encodeURIComponent(pesan)}`, "_blank");
+}
 
 form.addEventListener("input", hitung);
 form.addEventListener("change", (e) => {

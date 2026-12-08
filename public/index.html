@@ -53,7 +53,8 @@
         <ul class="nav-links nav-right">
           <li><a href="#cek-cucian" class="nav-link">Cek Cucian</a></li>
           <li><a href="#faq" class="nav-link">FAQ</a></li>
-          <li><a href="login.html" class="nav-login"><i class="fa-regular fa-user"></i> Masuk</a></li>
+          <li><a href="pesan.html" class="nav-pesan">Pesan</a></li>
+          <li><a href="login.html" class="nav-login" aria-label="Masuk pemilik"><i class="fa-regular fa-user"></i></a></li>
         </ul>
 
         <button class="menu-toggle" id="menuToggle" aria-label="Menu" onclick="toggleMenu()">
@@ -68,7 +69,8 @@
         <a href="#harga" onclick="toggleMenu()">Harga</a>
         <a href="#cek-cucian" onclick="toggleMenu()">Cek Cucian</a>
         <a href="#faq" onclick="toggleMenu()">FAQ</a>
-        <a href="login.html" class="nav-login">Masuk</a>
+        <a href="pesan.html" class="nav-pesan">Pesan Laundry</a>
+        <a href="login.html" class="nav-login">Masuk Pemilik</a>
       </div>
     </header>
 
@@ -94,15 +96,15 @@
           <!-- gambar hero -->
           <div class="hero-images">
             <figure class="hero-img img-1">
-              <img src="assets/img/handuk.webp" alt="Tumpukan handuk bersih" width="689" height="720" />
+              <img src="assets/img/handuk.png" alt="Tumpukan handuk bersih" width="689" height="720" />
               <figcaption>Wangi</figcaption>
             </figure>
             <figure class="hero-img img-2">
-              <img src="assets/img/mesin-cuci.webp" alt="Mesin cuci dan keranjang baju" width="720" height="689" />
+              <img src="assets/img/mesin-cuci.png" alt="Mesin cuci dan keranjang baju" width="720" height="689" />
               <figcaption>Cuci</figcaption>
             </figure>
             <figure class="hero-img img-3">
-              <img src="assets/img/kemeja-lipat.webp" alt="Tumpukan kemeja terlipat rapi" width="720" height="656" />
+              <img src="assets/img/kemeja-lipat.png" alt="Tumpukan kemeja terlipat rapi" width="720" height="656" />
               <figcaption>Setrika</figcaption>
             </figure>
           </div>
@@ -111,7 +113,7 @@
           <p class="hero-sub reveal">Jumlah pakaian tercatat. Nota ke WhatsApp. Status bisa dicek kapan saja.</p>
 
           <div class="hero-actions reveal">
-            <a href="#hitung" class="btn btn-pink">Hitung Biaya</a>
+            <a href="pesan.html" class="btn btn-pink">Pesan Sekarang</a>
             <a href="#cek-cucian" class="btn btn-maroon">Cek Status Cucian</a>
           </div>
 
@@ -167,14 +169,15 @@
           <p class="eyebrow reveal">Lacak pesanan</p>
           <h2 class="section-title reveal">Cek Cucianmu</h2>
           <p class="reveal">
-            Masukkan nomor nota yang dikirim ke WhatsApp-mu. Coba contoh:
-            <button type="button" class="chip" onclick="fillNota('WYW-001')">WYW-001</button>
-            <button type="button" class="chip" onclick="fillNota('WYW-002')">WYW-002</button>
-            <button type="button" class="chip" onclick="fillNota('WYW-003')">WYW-003</button>
+            Masukkan kode pesanan / nomor nota, lalu 4 digit terakhir nomor WhatsApp-mu. Coba contoh:
+            <button type="button" class="chip" onclick="fillNota('WYW-001', '0001')">WYW-001</button>
+            <button type="button" class="chip" onclick="fillNota('WYW-002', '0002')">WYW-002</button>
+            <button type="button" class="chip" onclick="fillNota('PSN-001', '0011')">PSN-001</button>
           </p>
 
           <form class="check-form reveal" onsubmit="checkStatus(event)">
-            <input id="notaInput" type="text" placeholder="Contoh: WYW-001" aria-label="Nomor nota" autocomplete="off" required />
+            <input id="notaInput" type="text" placeholder="WYW-001 / PSN-001" aria-label="Kode pesanan atau nomor nota" autocomplete="off" required />
+            <input id="empatInput" type="text" class="input-empat" placeholder="4 digit WA" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" aria-label="4 digit terakhir WhatsApp" required />
             <button type="submit" class="btn btn-maroon">Cek</button>
           </form>
 
@@ -240,7 +243,7 @@
           <p class="eyebrow reveal">Gampang banget</p>
           <h2 class="section-title reveal">Cara Kerjanya</h2>
           <ol class="step-list">
-            <li class="reveal"><span>1</span><h3>Antar</h3><p>Bawa cucian ke outlet. Kasir menimbang dan menghitung setiap item.</p></li>
+            <li class="reveal"><span>1</span><h3>Pesan / Antar</h3><p>Pesan jemput lewat web atau bawa langsung ke outlet. Cucian ditimbang dan dihitung per item.</p></li>
             <li class="reveal"><span>2</span><h3>Terima Nota</h3><p>Nota berisi rincian item dan total dikirim ke WhatsApp-mu.</p></li>
             <li class="reveal"><span>3</span><h3>Pantau</h3><p>Cek status cucian kapan saja dengan nomor nota.</p></li>
             <li class="reveal"><span>4</span><h3>Ambil</h3><p>Dapat pengingat saat siap. Jumlah dicek ulang sebelum diserahkan.</p></li>
@@ -273,9 +276,9 @@
       <section class="hitung" id="hitung">
         <div class="container">
           <p class="eyebrow eyebrow-cream reveal">Sebelum antar cucian</p>
-          <h2 class="section-title title-cream reveal">Hitung &amp; Jemput</h2>
+          <h2 class="section-title title-cream reveal">Hitung &amp; Pesan</h2>
 
-          <form class="hitung-grid" id="hitungForm" onsubmit="kirimWA(event)">
+          <form class="hitung-grid" id="hitungForm" onsubmit="lanjutPesan(event)">
             <div class="hitung-card reveal">
               <p class="field-label">1. Pilih layanan</p>
               <div class="pilihan">
@@ -298,22 +301,6 @@
               <label class="cek"><input type="checkbox" id="antarJemput" /> Antar-jemput <small>(gratis mulai 5 kg)</small></label>
               <label class="cek"><input type="checkbox" id="parfum" /> Parfum premium <small>(+Rp1.000 per kg/pcs)</small></label>
 
-              <!-- muncul kalau antar-jemput dicentang -->
-              <div class="jemput" id="jemputBox" hidden>
-                <p class="field-label">4. Data penjemputan</p>
-                <input type="text" id="nama" placeholder="Nama" />
-                <textarea id="alamat" rows="2" placeholder="Alamat lengkap"></textarea>
-                <div class="jemput-row">
-                  <input type="date" id="tanggal" aria-label="Tanggal jemput" />
-                  <select id="jam" aria-label="Jam jemput">
-                    <option>08.00 – 10.00</option>
-                    <option>10.00 – 12.00</option>
-                    <option>13.00 – 15.00</option>
-                    <option>15.00 – 17.00</option>
-                    <option>18.00 – 20.00</option>
-                  </select>
-                </div>
-              </div>
             </div>
 
             <div class="hasil-card reveal" aria-live="polite">
@@ -322,7 +309,8 @@
               <ul class="rincian" id="rincian"></ul>
               <p class="selesai"><i class="fa-regular fa-calendar-check"></i> Selesai sekitar <b id="selesai">-</b></p>
               <p class="hint">Harga final mengikuti hasil timbang di outlet.</p>
-              <button type="submit" class="btn btn-lime btn-full"><i class="fa-brands fa-whatsapp"></i> <span id="tombolWA">Pesan via WhatsApp</span></button>
+              <button type="submit" class="btn btn-lime btn-full"><i class="fa-solid fa-paper-plane"></i> Lanjut Pesan</button>
+              <button type="button" class="btn btn-garis btn-full" onclick="tanyaWA()"><i class="fa-brands fa-whatsapp"></i> Tanya via WhatsApp</button>
             </div>
           </form>
         </div>
@@ -361,8 +349,12 @@
             <p>Setiap item dicatat saat masuk. Saat diambil, kasir mencocokkan jumlahnya dengan nota sebelum diserahkan, jadi selisih langsung ketahuan.</p>
           </details>
           <details class="reveal">
+            <summary>Bagaimana cara pesan tanpa datang ke outlet?</summary>
+            <p>Klik "Pesan", pilih layanan dan jadwal jemput, lalu kirim. Tidak perlu daftar akun. Kamu akan dapat kode pesanan untuk melacak cucianmu.</p>
+          </details>
+          <details class="reveal">
             <summary>Pembayarannya bisa pakai apa saja?</summary>
-            <p>Bisa QRIS, tunai, atau transfer bank, saat antar ataupun saat ambil.</p>
+            <p>Bisa QRIS, tunai, atau transfer bank. Setelah nota keluar, kamu bisa langsung bayar dari halaman lacak pesanan tanpa harus ke outlet.</p>
           </details>
           <details class="reveal">
             <summary>Apakah saya akan diberi tahu saat cucian selesai?</summary>
@@ -385,7 +377,7 @@
             <a href="https://wa.me/6281234567890?text=Halo%20Wish%20You%20WASH%20Here%2C%20saya%20mau%20laundry" target="_blank" class="btn btn-cream">
               <i class="fa-brands fa-whatsapp"></i> Chat WhatsApp
             </a>
-            <a href="#harga" class="btn btn-outline-cream">Lihat Harga</a>
+            <a href="pesan.html" class="btn btn-outline-cream">Pesan Sekarang</a>
           </div>
         </div>
       </section>
@@ -415,7 +407,8 @@
         <div>
           <h3>Bantuan</h3>
           <ul>
-            <li><a href="#cek-cucian">Cek Cucian</a></li>
+            <li><a href="pesan.html">Pesan Laundry</a></li>
+            <li><a href="nota.html">Lacak Pesanan</a></li>
             <li><a href="#faq">FAQ</a></li>
             <li><a href="login.html">Masuk Pemilik</a></li>
           </ul>
@@ -439,7 +432,7 @@
       <i class="fa-solid fa-arrow-up"></i>
     </button>
 
-    <script src="js/db.js"></script>
+    <script src="js/database.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>

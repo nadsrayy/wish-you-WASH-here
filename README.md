@@ -32,15 +32,23 @@ Sub-Tema 2: *Economy & Digital Empowerment (UMKM/Ekonomi Kreatif)* · SDG 8 (Dec
 | Halaman | Untuk | Isi |
 |---|---|---|
 | `index.html` | Semua | Landing page, kalkulator biaya, cek status, panduan label baju |
-| `nota.html?kode=WYW-001` | Pelanggan | Nota digital, status cucian, rincian pakaian, pembayaran |
+| `pesan.html` | Pelanggan | Pesan laundry tanpa akun: dijemput atau antar sendiri |
+| `nota.html` | Pelanggan | Lacak pesanan/nota (kode + 4 digit akhir WA), bayar QRIS/transfer jarak jauh |
 | `login.html` | Pemilik / kasir | Masuk ke dashboard |
-| `dashboard.html` | Pemilik / kasir | Ringkasan, order baru, daftar order, serah terima + cek jumlah, rekap harian |
+| `dashboard.html` | Pemilik / kasir | Ringkasan, pesanan masuk, order baru, daftar order, serah terima + cek jumlah, rekap harian |
 
-## Akun Demo
-- Email: `kasir@wywh.id`
-- Password: `laundry123`
+## Alur Pesan Online
+1. Pelanggan isi form di `pesan.html` → dapat kode **PSN-xxx**
+2. Pemilik terima / tolak di menu **Pesanan Masuk** → pelanggan dikabari lewat WhatsApp
+3. Cucian dijemput, lalu di outlet diklik **Proses** → ditimbang & dihitung per item → terbit nota **WYW-xxx**
+4. Pelanggan buka link yang sama, sekarang tampil nota lengkap → bisa **bayar QRIS / transfer** dari HP
+5. Pemilik konfirmasi pembayaran → tercatat di rekap harian
 
-> Saat ini data masih disimpan di browser (localStorage) sebagai mode demo. Tombol **Reset Data Demo** di dashboard mengembalikan data contoh.
+## Akun & Data Demo
+- Login pemilik: `kasir@wywh.id` / `laundry123`
+- Lacak contoh: `WYW-002` + `0002`, atau `PSN-001` + `0011`
+
+> Saat ini data masih disimpan di browser (localStorage) lewat `js/database.js` sebagai mode demo. Tombol **Reset Data Demo** di dashboard mengembalikan data contoh.
 
 ## Teknologi
 | Bagian | Teknologi |
