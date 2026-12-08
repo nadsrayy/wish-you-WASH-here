@@ -83,7 +83,7 @@ function checkStatus(e) {
   `;
 }
 
-// biar input user tidak dibaca sebagai html
+// biar input user ga dibaca sebagai html
 function escapeHTML(text) {
   const div = document.createElement("div");
   div.textContent = text;
@@ -112,7 +112,7 @@ const layanan = {
   kering: { nama: "Cuci Kering", harga: 6000, satuan: "kg", hari: 2 },
   setrika: { nama: "Cuci Setrika", harga: 7000, satuan: "kg", hari: 2 },
   express: { nama: "Express 6 Jam", harga: 12000, satuan: "kg", jam: 6 },
-  bedcover: { nama: "Bed Cover", harga: 25000, satuan: "pcs", hari: 3 },
+  bedcover: { nama: "Bed Cover", harga: 20000, satuan: "pcs", hari: 3 },
 };
 
 const ongkirJemput = 5000;
