@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wish You WASH Here · Laundry Modern</title>
+    <meta name="description" content="Laundry modern: jumlah pakaian tercatat, nota dikirim ke WhatsApp, status cucian bisa dicek kapan saja." />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+
+    <!-- font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- icon awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- css -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- top bar -->
+    <div class="topbar">
+      <div class="topbar-track">
+        <span>✦ Gratis antar-jemput radius 2 km</span>
+        <span>✦ Bayar pakai QRIS, tunai, atau transfer</span>
+        <span>✦ Nota digital langsung ke WhatsApp</span>
+        <span>✦ Cek status cucian kapan saja</span>
+        <span aria-hidden="true">✦ Gratis antar-jemput radius 2 km</span>
+        <span aria-hidden="true">✦ Bayar pakai QRIS, tunai, atau transfer</span>
+        <span aria-hidden="true">✦ Nota digital langsung ke WhatsApp</span>
+        <span aria-hidden="true">✦ Cek status cucian kapan saja</span>
+      </div>
+    </div>
+
+    <!-- navbar -->
+    <header class="navbar" id="navbar">
+      <nav class="nav-pill container">
+        <ul class="nav-links nav-left">
+          <li><a href="#beranda" class="nav-link active">Beranda</a></li>
+          <li><a href="#layanan" class="nav-link">Layanan</a></li>
+          <li><a href="#harga" class="nav-link">Harga</a></li>
+        </ul>
+
+        <a href="#beranda" class="logo">
+          <span class="logo-bubble"></span>
+          Wish You <span class="logo-accent">WASH</span> Here
+        </a>
+
+        <ul class="nav-links nav-right">
+          <li><a href="#cek-cucian" class="nav-link">Cek Cucian</a></li>
+          <li><a href="#faq" class="nav-link">FAQ</a></li>
+          <li><a href="login.html" class="nav-login"><i class="fa-regular fa-user"></i> Masuk</a></li>
+        </ul>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu" onclick="toggleMenu()">
+          <span></span><span></span><span></span>
+        </button>
+      </nav>
+
+      <!-- menu hp -->
+      <div class="mobile-menu container" id="mobileMenu">
+        <a href="#beranda" onclick="toggleMenu()">Beranda</a>
+        <a href="#layanan" onclick="toggleMenu()">Layanan</a>
+        <a href="#harga" onclick="toggleMenu()">Harga</a>
+        <a href="#cek-cucian" onclick="toggleMenu()">Cek Cucian</a>
+        <a href="#faq" onclick="toggleMenu()">FAQ</a>
+        <a href="login.html" class="nav-login">Masuk</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- hero -->
+      <section class="hero" id="beranda">
+        <span class="bubble b1"></span>
+        <span class="bubble b2"></span>
+        <span class="bubble b3"></span>
+        <span class="bubble b4"></span>
+        <span class="spark s1">✦</span>
+        <span class="spark s2">✦</span>
+
+        <div class="stamp">
+          <svg viewBox="0 0 120 120" class="stamp-text">
+            <defs><path id="stampCircle" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" /></defs>
+            <text><textPath href="#stampCircle">TEPAT JUMLAH • WANGI • RAPI • BERSIH •</textPath></text>
+          </svg>
+          <i class="fa-solid fa-shirt"></i>
+        </div>
+
+        <div class="container hero-inner">
+          <!-- gambar hero -->
+          <div class="hero-images">
+            <figure class="hero-img img-1">
+              <img src="assets/img/handuk.webp" alt="Tumpukan handuk bersih" width="689" height="720" />
+              <figcaption>Wangi</figcaption>
+            </figure>
+            <figure class="hero-img img-2">
+              <img src="assets/img/mesin-cuci.webp" alt="Mesin cuci dan keranjang baju" width="720" height="689" />
+              <figcaption>Cuci</figcaption>
+            </figure>
+            <figure class="hero-img img-3">
+              <img src="assets/img/kemeja-lipat.webp" alt="Tumpukan kemeja terlipat rapi" width="720" height="656" />
+              <figcaption>Setrika</figcaption>
+            </figure>
+          </div>
+
+          <h1 class="hero-title reveal">Cucian Bersih, Hati Senang</h1>
+          <p class="hero-sub reveal">Jumlah pakaian tercatat. Nota ke WhatsApp. Status bisa dicek kapan saja.</p>
+
+          <div class="hero-actions reveal">
+            <a href="#harga" class="btn btn-pink">Lihat Harga</a>
+            <a href="#cek-cucian" class="btn btn-maroon">Cek Status Cucian</a>
+          </div>
+
+          <ul class="hero-points reveal">
+            <li><i class="fa-solid fa-circle-check"></i> Antar-jemput</li>
+            <li><i class="fa-solid fa-circle-check"></i> Bayar QRIS</li>
+            <li><i class="fa-solid fa-circle-check"></i> Nota digital</li>
+          </ul>
+        </div>
+
+        <span class="sticker">Wangi sampai rumah!</span>
+      </section>
+
+      <!-- marquee layanan -->
+      <div class="marquee">
+        <div class="marquee-track">
+          <span>Cuci Kering</span><i>✦</i><span>Cuci Setrika</span><i>✦</i><span>Express 6 Jam</span><i>✦</i><span>Bed Cover</span><i>✦</i><span>Antar-Jemput</span><i>✦</i>
+          <span>Cuci Kering</span><i>✦</i><span>Cuci Setrika</span><i>✦</i><span>Express 6 Jam</span><i>✦</i><span>Bed Cover</span><i>✦</i><span>Antar-Jemput</span><i>✦</i>
+        </div>
+      </div>
+
+      <!-- keunggulan -->
+      <section class="features" id="layanan">
+        <div class="container">
+          <p class="eyebrow eyebrow-cream reveal">Kenapa Wish You WASH Here?</p>
+          <h2 class="section-title title-cream reveal">Bersih, Rapi, Tepat Jumlah</h2>
+
+          <div class="feature-grid">
+            <article class="wavy-card card-cream reveal">
+              <span class="card-icon"><i class="fa-solid fa-shirt"></i></span>
+              <h3>Jumlah<br />Tercatat</h3>
+              <p>Setiap kaos, celana, dan kaos kaki dihitung saat masuk dan dicek ulang saat diambil.</p>
+            </article>
+            <article class="wavy-card card-lime reveal">
+              <span class="card-icon"><i class="fa-solid fa-receipt"></i></span>
+              <h3>Nota ke<br />WhatsApp</h3>
+              <p>Nota digital langsung terkirim, jadi tidak ada lagi kertas nota yang hilang.</p>
+            </article>
+            <article class="wavy-card card-sky reveal">
+              <span class="card-icon"><i class="fa-solid fa-bell"></i></span>
+              <h3>Status &amp;<br />Pengingat</h3>
+              <p>Pantau prosesnya lewat nomor nota dan terima pengingat saat cucian siap diambil.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <div class="stripe-band"></div>
+
+      <!-- cek status cucian -->
+      <section class="check" id="cek-cucian">
+        <div class="check-text">
+          <p class="eyebrow reveal">Lacak pesanan</p>
+          <h2 class="section-title reveal">Cek Cucianmu</h2>
+          <p class="reveal">
+            Masukkan nomor nota yang dikirim ke WhatsApp-mu. Coba contoh:
+            <button type="button" class="chip" onclick="fillNota('WYW-001')">WYW-001</button>
+            <button type="button" class="chip" onclick="fillNota('WYW-002')">WYW-002</button>
+            <button type="button" class="chip" onclick="fillNota('WYW-003')">WYW-003</button>
+          </p>
+
+          <form class="check-form reveal" onsubmit="checkStatus(event)">
+            <input id="notaInput" type="text" placeholder="Contoh: WYW-001" aria-label="Nomor nota" autocomplete="off" required />
+            <button type="submit" class="btn btn-maroon">Cek</button>
+          </form>
+
+          <div id="statusResult" class="status-result" aria-live="polite"></div>
+        </div>
+
+        <div class="check-visual">
+          <span class="bubble b5"></span>
+          <span class="bubble b6"></span>
+          <div class="receipt">
+            <p class="receipt-logo">Wish You <span>WASH</span> Here</p>
+            <p class="receipt-meta">Nota WYW-001 · 8 Des 2026</p>
+            <ul>
+              <li><span>Kaos</span><span>×6</span></li>
+              <li><span>Celana</span><span>×3</span></li>
+              <li><span>Kemeja</span><span>×2</span></li>
+              <li><span>Kaos kaki</span><span>×4 psg</span></li>
+            </ul>
+            <p class="receipt-total"><span>Total 15 item · 3,5 kg</span><span>Rp24.500</span></p>
+            <p class="receipt-badge">LUNAS · QRIS</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- harga -->
+      <section class="pricing" id="harga">
+        <div class="container">
+          <p class="eyebrow reveal">Daftar harga</p>
+          <h2 class="section-title reveal">Harga Bersahabat</h2>
+          <div class="price-grid">
+            <article class="price-card reveal">
+              <span class="price-icon bg-sky"><i class="fa-solid fa-wind"></i></span>
+              <p class="price-name">Cuci Kering</p>
+              <p class="price-value">Rp6.000<span>/kg</span></p>
+              <p>Dicuci, dikeringkan, dilipat rapi. Selesai 2 hari.</p>
+            </article>
+            <article class="price-card price-featured reveal">
+              <span class="price-label">Paling dipilih</span>
+              <span class="price-icon bg-cream"><i class="fa-solid fa-shirt"></i></span>
+              <p class="price-name">Cuci Setrika</p>
+              <p class="price-value">Rp7.000<span>/kg</span></p>
+              <p>Lengkap sampai disetrika dan diberi pewangi. Selesai 2 hari.</p>
+            </article>
+            <article class="price-card reveal">
+              <span class="price-icon bg-lime"><i class="fa-solid fa-bolt"></i></span>
+              <p class="price-name">Express 6 Jam</p>
+              <p class="price-value">Rp12.000<span>/kg</span></p>
+              <p>Butuh cepat? Masuk pagi, sore sudah bisa diambil.</p>
+            </article>
+            <article class="price-card reveal">
+              <span class="price-icon bg-pink"><i class="fa-solid fa-bed"></i></span>
+              <p class="price-name">Bed Cover</p>
+              <p class="price-value">Rp20.000<span>/pcs</span></p>
+              <p>Bed cover, selimut tebal, dan sprei besar.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- cara kerja -->
+      <section class="steps">
+        <div class="container">
+          <p class="eyebrow reveal">Gampang banget</p>
+          <h2 class="section-title reveal">Cara Kerjanya</h2>
+          <ol class="step-list">
+            <li class="reveal"><span>1</span><h3>Antar</h3><p>Bawa cucian ke outlet. Kasir menimbang dan menghitung setiap item.</p></li>
+            <li class="reveal"><span>2</span><h3>Terima Nota</h3><p>Nota berisi rincian item dan total dikirim ke WhatsApp-mu.</p></li>
+            <li class="reveal"><span>3</span><h3>Pantau</h3><p>Cek status cucian kapan saja dengan nomor nota.</p></li>
+            <li class="reveal"><span>4</span><h3>Ambil</h3><p>Dapat pengingat saat siap. Jumlah dicek ulang sebelum diserahkan.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- info outlet -->
+      <section class="outlet">
+        <div class="container outlet-grid">
+          <article class="info-card reveal">
+            <i class="fa-regular fa-clock info-icon"></i>
+            <h3>Jam Buka</h3>
+            <p>Setiap hari<br /><b>07.00 – 23.00</b></p>
+          </article>
+          <article class="info-card info-tomato reveal">
+            <i class="fa-solid fa-truck-fast info-icon"></i>
+            <h3>Antar-Jemput</h3>
+            <p>Gratis radius 2 km<br /><b>minimal 5 kg</b></p>
+          </article>
+          <article class="info-card reveal">
+            <i class="fa-solid fa-wallet info-icon"></i>
+            <h3>Pembayaran</h3>
+            <p>QRIS · Tunai · Transfer<br /><b>bayar saat antar / ambil</b></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- untuk pemilik -->
+      <section class="owner">
+        <div class="container owner-inner">
+          <div class="owner-text">
+            <p class="eyebrow eyebrow-cream reveal">Untuk pemilik usaha</p>
+            <h2 class="section-title title-cream reveal">Dashboard untuk Pemilik</h2>
+            <p class="reveal">
+              Semua transaksi tercatat otomatis. Pantau pemasukan harian dari QRIS, tunai, dan transfer, lalu kirim
+              pengingat ke pelanggan yang cuciannya sudah siap, cukup dengan sekali klik.
+            </p>
+            <ul class="owner-points reveal">
+              <li><i class="fa-solid fa-circle-check"></i> Input order &amp; rincian item</li>
+              <li><i class="fa-solid fa-circle-check"></i> Verifikasi jumlah saat diambil</li>
+              <li><i class="fa-solid fa-circle-check"></i> Rekap harian per metode bayar</li>
+            </ul>
+            <a href="login.html" class="btn btn-lime reveal">Masuk Dashboard</a>
+          </div>
+
+          <div class="dash-preview reveal">
+            <p class="dash-title">Rekap Hari Ini</p>
+            <p class="dash-total">Rp1.245.000</p>
+            <div class="dash-bar">
+              <span style="width: 42%" class="bar-qris"></span>
+              <span style="width: 33%" class="bar-cash"></span>
+              <span style="width: 25%" class="bar-transfer"></span>
+            </div>
+            <ul class="dash-legend">
+              <li><i class="bar-qris"></i>QRIS <b>Rp520.000</b></li>
+              <li><i class="bar-cash"></i>Tunai <b>Rp410.000</b></li>
+              <li><i class="bar-transfer"></i>Transfer <b>Rp315.000</b></li>
+            </ul>
+            <ul class="dash-orders">
+              <li><span>WYW-014 · Rina</span><em class="tag tag-ready">Siap diambil</em></li>
+              <li><span>WYW-015 · Budi</span><em class="tag tag-process">Disetrika</em></li>
+              <li><span>WYW-016 · Sari</span><em class="tag tag-wash">Dicuci</em></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- faq -->
+      <section class="faq" id="faq">
+        <div class="container faq-inner">
+          <p class="eyebrow reveal">Ada pertanyaan?</p>
+          <h2 class="section-title reveal">Sering Ditanyakan</h2>
+          <details class="reveal">
+            <summary>Bagaimana kalau ada pakaian yang kurang saat diambil?</summary>
+            <p>Setiap item dicatat saat masuk. Saat diambil, kasir mencocokkan jumlahnya dengan nota sebelum diserahkan, jadi selisih langsung ketahuan.</p>
+          </details>
+          <details class="reveal">
+            <summary>Pembayarannya bisa pakai apa saja?</summary>
+            <p>Bisa QRIS, tunai, atau transfer bank, saat antar ataupun saat ambil.</p>
+          </details>
+          <details class="reveal">
+            <summary>Apakah saya akan diberi tahu saat cucian selesai?</summary>
+            <p>Ya. Kamu akan menerima pesan WhatsApp berisi pengingat untuk mengambil cucian.</p>
+          </details>
+          <details class="reveal">
+            <summary>Berapa minimal berat untuk antar-jemput gratis?</summary>
+            <p>Minimal 5 kg untuk alamat dalam radius 2 km dari outlet.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- cta -->
+      <section class="cta">
+        <span class="bubble b7"></span>
+        <span class="bubble b8"></span>
+        <div class="container cta-inner">
+          <h2 class="cta-title reveal">Cucian numpuk?<br />Sini, kami cucikan!</h2>
+          <div class="cta-actions reveal">
+            <a href="https://wa.me/6281234567890?text=Halo%20Wish%20You%20WASH%20Here%2C%20saya%20mau%20laundry" target="_blank" class="btn btn-cream">
+              <i class="fa-brands fa-whatsapp"></i> Chat WhatsApp
+            </a>
+            <a href="#harga" class="btn btn-outline-cream">Lihat Harga</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- footer -->
+    <footer class="footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <p class="footer-logo">Wish You <span>WASH</span> Here</p>
+          <p>Laundry modern untuk UMKM: tercatat, transparan, tepat jumlah.</p>
+          <div class="social">
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="#" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          </div>
+        </div>
+        <div>
+          <h3>Layanan</h3>
+          <ul>
+            <li><a href="#harga">Cuci Kering</a></li>
+            <li><a href="#harga">Cuci Setrika</a></li>
+            <li><a href="#harga">Express 6 Jam</a></li>
+            <li><a href="#harga">Bed Cover</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Bantuan</h3>
+          <ul>
+            <li><a href="#cek-cucian">Cek Cucian</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="login.html">Masuk Pemilik</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Outlet</h3>
+          <ul>
+            <li><i class="fa-solid fa-location-dot"></i> Jl. Contoh No. 8 (alamat demo)</li>
+            <li><i class="fa-regular fa-clock"></i> 07.00 – 23.00</li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-note">© 2026 Wish You WASH Here · Web Application Competition TECHCOMFEST 2027 · Sub-Tema UMKM</p>
+    </footer>
+
+    <!-- tombol melayang -->
+    <a href="https://wa.me/6281234567890?text=Halo%20Wish%20You%20WASH%20Here" class="float-wa" target="_blank" aria-label="Chat WhatsApp">
+      <i class="fa-brands fa-whatsapp"></i>
+    </a>
+    <button class="back-top" id="backTop" aria-label="Ke atas" onclick="window.scrollTo({ top: 0 })">
+      <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <script src="js/main.js"></script>
+  </body>
+</html>
