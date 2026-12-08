@@ -190,8 +190,8 @@ function perkiraanSelesai(pilih) {
   if (pilih.jam) {
     jadi.setHours(jadi.getHours() + pilih.jam);
     // lewat jam tutup, jadi besok pagi
-    if (jadi.getHours() >= 21 || jadi.getHours() < 7) {
-      if (jadi.getHours() >= 21) jadi.setDate(jadi.getDate() + 1);
+    if (jadi.getHours() >= 23 || jadi.getHours() < 7) {
+      if (jadi.getHours() >= 23) jadi.setDate(jadi.getDate() + 1);
       jadi.setHours(10, 0);
     }
     const jam = jadi.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
