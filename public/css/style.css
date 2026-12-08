@@ -791,6 +791,16 @@ section {
   color: var(--cream);
 }
 
+.nota-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .status-error {
   color: var(--tomato-dark);
   font-weight: 700;

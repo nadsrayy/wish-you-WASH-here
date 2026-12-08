@@ -28,6 +28,20 @@ Sub-Tema 2: *Economy & Digital Empowerment (UMKM/Ekonomi Kreatif)* · SDG 8 (Dec
 - Pengingat ambil cucian
 - **Rekap harian** per metode pembayaran: QRIS, Tunai, Transfer
 
+## Halaman
+| Halaman | Untuk | Isi |
+|---|---|---|
+| `index.html` | Semua | Landing page, kalkulator biaya, cek status, panduan label baju |
+| `nota.html?kode=WYW-001` | Pelanggan | Nota digital, status cucian, rincian pakaian, pembayaran |
+| `login.html` | Pemilik / kasir | Masuk ke dashboard |
+| `dashboard.html` | Pemilik / kasir | Ringkasan, order baru, daftar order, serah terima + cek jumlah, rekap harian |
+
+## Akun Demo
+- Email: `kasir@wywh.id`
+- Password: `laundry123`
+
+> Saat ini data masih disimpan di browser (localStorage) sebagai mode demo. Tombol **Reset Data Demo** di dashboard mengembalikan data contoh.
+
 ## Teknologi
 | Bagian | Teknologi |
 |---|---|

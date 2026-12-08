@@ -34,14 +34,8 @@ navLinks.forEach((link) => {
   if (section) sectionObserver.observe(section);
 });
 
-// data contoh (nanti ambil dari database)
-const statusList = ["Diterima", "Dicuci", "Disetrika", "Siap Diambil", "Selesai"];
-
-const orders = {
-  "WYW-001": { nama: "Rina", item: 15, berat: 3.5, layanan: "Cuci Setrika", status: "Siap Diambil" },
-  "WYW-002": { nama: "Budi", item: 22, berat: 5, layanan: "Cuci Kering", status: "Dicuci" },
-  "WYW-003": { nama: "Sari", item: 2, berat: 0, layanan: "Bed Cover", status: "Disetrika" },
-};
+// data diambil dari db.js
+const statusList = STATUS;
 
 // cek status cucian
 function fillNota(nota) {
@@ -49,12 +43,12 @@ function fillNota(nota) {
   checkStatus();
 }
 
-function checkStatus(e) {
+async function checkStatus(e) {
   if (e) e.preventDefault();
 
   const nota = document.getElementById("notaInput").value.trim().toUpperCase();
   const hasil = document.getElementById("statusResult");
-  const order = orders[nota];
+  const order = await db.cariOrder(nota);
 
   if (!order) {
     hasil.innerHTML = `<p class="status-error">Nota "${escapeHTML(nota)}" tidak ditemukan.</p>`;
@@ -72,13 +66,15 @@ function checkStatus(e) {
     })
     .join("");
 
-  const berat = order.berat > 0 ? ` · ${order.berat} kg` : "";
+  const l = LAYANAN[order.layanan];
+  const jumlahItem = order.items.reduce((jml, i) => jml + i.qty, 0);
 
   hasil.innerHTML = `
     <div class="status-card">
       <h3>${nota} · ${order.status}</h3>
-      <p>Halo ${order.nama}! ${order.layanan}, ${order.item} item${berat}.</p>
+      <p>Halo ${escapeHTML(order.nama)}! ${l.nama}, ${jumlahItem} item · ${angka(order.berat)} ${l.satuan}.</p>
       <ol class="timeline">${timeline}</ol>
+      <a href="nota.html?kode=${nota}" class="nota-link">Lihat nota lengkap <i class="fa-solid fa-arrow-right"></i></a>
     </div>
   `;
 }
