@@ -105,13 +105,17 @@
               <img src="assets/img/kemeja-lipat.webp" alt="Tumpukan kemeja terlipat rapi" width="720" height="656" />
               <figcaption>Setrika</figcaption>
             </figure>
+            <figure class="hero-img img-4">
+              <img src="assets/img/mesin-cuci-pink.webp" alt="Mesin cuci dan perlengkapan laundry" width="720" height="581" />
+              <figcaption>Express</figcaption>
+            </figure>
           </div>
 
           <h1 class="hero-title reveal">Cucian Bersih, Hati Senang</h1>
           <p class="hero-sub reveal">Jumlah pakaian tercatat. Nota ke WhatsApp. Status bisa dicek kapan saja.</p>
 
           <div class="hero-actions reveal">
-            <a href="#harga" class="btn btn-pink">Lihat Harga</a>
+            <a href="#hitung" class="btn btn-pink">Hitung Biaya</a>
             <a href="#cek-cucian" class="btn btn-maroon">Cek Status Cucian</a>
           </div>
 
@@ -227,7 +231,7 @@
             <article class="price-card reveal">
               <span class="price-icon bg-pink"><i class="fa-solid fa-bed"></i></span>
               <p class="price-name">Bed Cover</p>
-              <p class="price-value">Rp20.000<span>/pcs</span></p>
+              <p class="price-value">Rp25.000<span>/pcs</span></p>
               <p>Bed cover, selimut tebal, dan sprei besar.</p>
             </article>
           </div>
@@ -254,7 +258,7 @@
           <article class="info-card reveal">
             <i class="fa-regular fa-clock info-icon"></i>
             <h3>Jam Buka</h3>
-            <p>Setiap hari<br /><b>07.00 – 23.00</b></p>
+            <p>Setiap hari<br /><b>07.00 – 21.00</b></p>
           </article>
           <article class="info-card info-tomato reveal">
             <i class="fa-solid fa-truck-fast info-icon"></i>
@@ -269,42 +273,84 @@
         </div>
       </section>
 
-      <!-- untuk pemilik -->
-      <section class="owner">
-        <div class="container owner-inner">
-          <div class="owner-text">
-            <p class="eyebrow eyebrow-cream reveal">Untuk pemilik usaha</p>
-            <h2 class="section-title title-cream reveal">Dashboard untuk Pemilik</h2>
-            <p class="reveal">
-              Semua transaksi tercatat otomatis. Pantau pemasukan harian dari QRIS, tunai, dan transfer, lalu kirim
-              pengingat ke pelanggan yang cuciannya sudah siap, cukup dengan sekali klik.
-            </p>
-            <ul class="owner-points reveal">
-              <li><i class="fa-solid fa-circle-check"></i> Input order &amp; rincian item</li>
-              <li><i class="fa-solid fa-circle-check"></i> Verifikasi jumlah saat diambil</li>
-              <li><i class="fa-solid fa-circle-check"></i> Rekap harian per metode bayar</li>
-            </ul>
-            <a href="login.html" class="btn btn-lime reveal">Masuk Dashboard</a>
-          </div>
+      <!-- hitung & jemput -->
+      <section class="hitung" id="hitung">
+        <div class="container">
+          <p class="eyebrow eyebrow-cream reveal">Sebelum antar cucian</p>
+          <h2 class="section-title title-cream reveal">Hitung &amp; Jemput</h2>
 
-          <div class="dash-preview reveal">
-            <p class="dash-title">Rekap Hari Ini</p>
-            <p class="dash-total">Rp1.245.000</p>
-            <div class="dash-bar">
-              <span style="width: 42%" class="bar-qris"></span>
-              <span style="width: 33%" class="bar-cash"></span>
-              <span style="width: 25%" class="bar-transfer"></span>
+          <form class="hitung-grid" id="hitungForm" onsubmit="kirimWA(event)">
+            <div class="hitung-card reveal">
+              <p class="field-label">1. Pilih layanan</p>
+              <div class="pilihan">
+                <label><input type="radio" name="layanan" value="kering" /><span>Cuci Kering</span></label>
+                <label><input type="radio" name="layanan" value="setrika" checked /><span>Cuci Setrika</span></label>
+                <label><input type="radio" name="layanan" value="express" /><span>Express 6 Jam</span></label>
+                <label><input type="radio" name="layanan" value="bedcover" /><span>Bed Cover</span></label>
+              </div>
+
+              <p class="field-label">2. Perkiraan berat</p>
+              <div class="stepper">
+                <button type="button" onclick="ubahJumlah(-1)" aria-label="Kurangi">−</button>
+                <input type="number" id="jumlah" value="4" min="1" max="50" step="0.5" aria-label="Jumlah" />
+                <span id="satuan">kg</span>
+                <button type="button" onclick="ubahJumlah(1)" aria-label="Tambah">+</button>
+              </div>
+              <p class="hint">Belum ditimbang? 1 kg kira-kira 4–5 kaos.</p>
+
+              <p class="field-label">3. Tambahan</p>
+              <label class="cek"><input type="checkbox" id="antarJemput" /> Antar-jemput <small>(gratis mulai 5 kg)</small></label>
+              <label class="cek"><input type="checkbox" id="parfum" /> Parfum premium <small>(+Rp1.000 per kg/pcs)</small></label>
+
+              <!-- muncul kalau antar-jemput dicentang -->
+              <div class="jemput" id="jemputBox" hidden>
+                <p class="field-label">4. Data penjemputan</p>
+                <input type="text" id="nama" placeholder="Nama" />
+                <textarea id="alamat" rows="2" placeholder="Alamat lengkap"></textarea>
+                <div class="jemput-row">
+                  <input type="date" id="tanggal" aria-label="Tanggal jemput" />
+                  <select id="jam" aria-label="Jam jemput">
+                    <option>08.00 – 10.00</option>
+                    <option>10.00 – 12.00</option>
+                    <option>13.00 – 15.00</option>
+                    <option>15.00 – 17.00</option>
+                    <option>18.00 – 20.00</option>
+                  </select>
+                </div>
+              </div>
             </div>
-            <ul class="dash-legend">
-              <li><i class="bar-qris"></i>QRIS <b>Rp520.000</b></li>
-              <li><i class="bar-cash"></i>Tunai <b>Rp410.000</b></li>
-              <li><i class="bar-transfer"></i>Transfer <b>Rp315.000</b></li>
-            </ul>
-            <ul class="dash-orders">
-              <li><span>WYW-014 · Rina</span><em class="tag tag-ready">Siap diambil</em></li>
-              <li><span>WYW-015 · Budi</span><em class="tag tag-process">Disetrika</em></li>
-              <li><span>WYW-016 · Sari</span><em class="tag tag-wash">Dicuci</em></li>
-            </ul>
+
+            <div class="hasil-card reveal" aria-live="polite">
+              <p class="hasil-label">Estimasi biaya</p>
+              <p class="hasil-total" id="total">Rp28.000</p>
+              <ul class="rincian" id="rincian"></ul>
+              <p class="selesai"><i class="fa-regular fa-calendar-check"></i> Selesai sekitar <b id="selesai">-</b></p>
+              <p class="hint">Harga final mengikuti hasil timbang di outlet.</p>
+              <button type="submit" class="btn btn-lime btn-full"><i class="fa-brands fa-whatsapp"></i> <span id="tombolWA">Pesan via WhatsApp</span></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- label baju -->
+      <section class="label-baju">
+        <div class="container">
+          <p class="eyebrow reveal">Biar baju awet</p>
+          <h2 class="section-title reveal">Kenali Label Bajumu</h2>
+
+          <div class="label-wrap">
+            <div class="label-grid reveal">
+              <button type="button" class="label-btn active" onclick="pilihLabel(this, 'cuci30')"><img src="assets/img/label/cuci-30.svg" alt="" width="64" height="64" /><span>Cuci 30°</span></button>
+              <button type="button" class="label-btn" onclick="pilihLabel(this, 'janganCuci')"><img src="assets/img/label/jangan-cuci.svg" alt="" width="64" height="64" /><span>Jangan dicuci</span></button>
+              <button type="button" class="label-btn" onclick="pilihLabel(this, 'pemutih')"><img src="assets/img/label/boleh-pemutih.svg" alt="" width="64" height="64" /><span>Boleh pemutih</span></button>
+              <button type="button" class="label-btn" onclick="pilihLabel(this, 'janganPemutih')"><img src="assets/img/label/jangan-pemutih.svg" alt="" width="64" height="64" /><span>Tanpa pemutih</span></button>
+              <button type="button" class="label-btn" onclick="pilihLabel(this, 'setrikaRendah')"><img src="assets/img/label/setrika-rendah.svg" alt="" width="64" height="64" /><span>Setrika rendah</span></button>
+              <button type="button" class="label-btn" onclick="pilihLabel(this, 'janganSetrika')"><img src="assets/img/label/jangan-setrika.svg" alt="" width="64" height="64" /><span>Jangan disetrika</span></button>
+              <button type="button" class="label-btn" onclick="pilihLabel(this, 'pengering')"><img src="assets/img/label/pengering-mesin.svg" alt="" width="64" height="64" /><span>Pengering mesin</span></button>
+              <button type="button" class="label-btn" onclick="pilihLabel(this, 'dryClean')"><img src="assets/img/label/dry-clean.svg" alt="" width="64" height="64" /><span>Dry clean</span></button>
+            </div>
+
+            <div class="label-info reveal" id="labelInfo" aria-live="polite"></div>
           </div>
         </div>
       </section>
@@ -382,7 +428,7 @@
           <h3>Outlet</h3>
           <ul>
             <li><i class="fa-solid fa-location-dot"></i> Jl. Contoh No. 8 (alamat demo)</li>
-            <li><i class="fa-regular fa-clock"></i> 07.00 – 23.00</li>
+            <li><i class="fa-regular fa-clock"></i> 07.00 – 21.00</li>
           </ul>
         </div>
       </div>
