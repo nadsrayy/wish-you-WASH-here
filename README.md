@@ -5,7 +5,7 @@
 **Karya untuk Web Application Competition TECHCOMFEST 2027**
 Sub-Tema 2: *Economy & Digital Empowerment (UMKM/Ekonomi Kreatif)* · SDG 8 (Decent Work and Economic Growth)
 
-🔗 **Demo:** _(isi link Vercel)_ · 🎬 **Video:** _(isi link Google Drive)_
+🔗 **Demo:**  · 🎬 **Video:** 
 
 ---
 
@@ -77,7 +77,7 @@ wish-you-wash-here/
 ```
 
 ## Menjalankan di Komputer Sendiri
-1. Clone repo: `git clone https://github.com/USERNAME/wish-you-wash-here.git`
+1. Clone repo: `git clone https://github.com/nadsrayy/wish-you-WASH-here.git`
 2. Buka folder di VS Code.
 3. Install ekstensi **Live Server**.
 4. Klik kanan `public/index.html` → **Open with Live Server**.
@@ -85,7 +85,7 @@ wish-you-wash-here/
 ## Kredit Aset
 - Font: Google Fonts (SIL Open Font License)
 - Ikon: Font Awesome Free (CC BY 4.0 / SIL OFL / MIT)
-- Ilustrasi laundry: _(isi sumber ilustrasi, misalnya Canva / Freepik / buatan sendiri)_
+- Ilustrasi laundry: Canva Elements
 - Nota dan favicon dibuat sendiri dengan CSS/SVG
 
 ## Penggunaan AI
