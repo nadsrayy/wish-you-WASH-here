@@ -230,6 +230,7 @@ textarea {
   font-weight: 700;
   background: transparent;
   -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 .stepper input::-webkit-inner-spin-button {
