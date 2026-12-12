@@ -21,6 +21,17 @@ const JENIS_PAKAIAN = ["Kaos", "Kemeja", "Celana panjang", "Celana pendek", "Rok
 const ONGKIR = 5000;
 const HARGA_PARFUM = 1000;
 
+// stamp card: 5x cuci selesai = 1 voucher cuci kering gratis maks 8 kg
+const STAMP_PER_VOUCHER = 5;
+const VOUCHER_MAKS_KG = 8;
+
+// pelanggan demo buat video, ganti nama & nomornya di sini
+// (setelah diubah, klik "Reset Data Demo" di dashboard)
+const PELANGGAN_DEMO = [
+  { nama: "Nadila", wa: "081246569369" },
+  { nama: "Nimo", wa: "0881024140388" }, 
+];
+
 // akun demo (nanti diganti supabase auth)
 const AKUN_DEMO = { email: "kasir@wywh.id", password: "laundry123", nama: "Kasir WYWH" };
 
@@ -78,13 +89,33 @@ function escapeHTML(text) {
 }
 
 // hitung harga dari data order
-function hitungHarga({ layanan, berat, parfum, antar }) {
+function hitungHarga({ layanan, berat, parfum, antar, pakaiVoucher }) {
   const l = LAYANAN[layanan];
   const subtotal = l.harga * berat;
   const biayaParfum = parfum ? HARGA_PARFUM * Math.ceil(berat) : 0;
   const gratisOngkir = l.satuan === "pcs" || berat >= 5;
   const ongkir = antar && !gratisOngkir ? ONGKIR : 0;
-  return { subtotal, biayaParfum, ongkir, total: subtotal + biayaParfum + ongkir };
+
+  // voucher cuma buat cuci kering, maksimal 8 kg
+  const potongan = pakaiVoucher && layanan === "kering" ? l.harga * Math.min(berat, VOUCHER_MAKS_KG) : 0;
+
+  return { subtotal, biayaParfum, ongkir, potongan, total: subtotal + biayaParfum + ongkir - potongan };
+}
+
+// hitung stamp pelanggan dari riwayat order (pakai no. wa)
+function hitungStamp(orders, wa) {
+  const nomor = formatWA(wa);
+  const punyaDia = orders.filter((o) => formatWA(o.wa) === nomor);
+
+  // order yang pakai voucher tidak dapat stamp
+  const stamp = punyaDia.filter((o) => o.status === "Selesai" && !o.pakaiVoucher).length;
+  const voucherDipakai = punyaDia.filter((o) => o.pakaiVoucher).length;
+
+  return {
+    stamp,
+    terisi: stamp % STAMP_PER_VOUCHER,
+    voucher: Math.floor(stamp / STAMP_PER_VOUCHER) - voucherDipakai,
+  };
 }
 
 // ---------- penyimpanan ----------
@@ -146,6 +177,10 @@ const db = {
     orders.push(order);
     simpanSemua(orders);
     return order;
+  },
+
+  async stampPelanggan(wa) {
+    return hitungStamp(bacaSemua(), wa);
   },
 
   async ubahOrder(kode, perubahan) {
@@ -285,17 +320,28 @@ function buatPesananContoh() {
   const besok = new Date(Date.now() + 86400000);
   const tglBesok = `${besok.getFullYear()}-${String(besok.getMonth() + 1).padStart(2, "0")}-${String(besok.getDate()).padStart(2, "0")}`;
 
+  const pengirim = PELANGGAN_DEMO[1].wa ? PELANGGAN_DEMO[1] : PELANGGAN_DEMO[0];
+
   return [
+    {
+      kode: "PSN-003", dibuat: lalu(0.5), nama: pengirim.nama, wa: pengirim.wa,
+      layanan: "kering", perkiraanBerat: 6, parfum: false, cara: "jemput",
+      alamat: "Jl. Contoh Demo No. 9", tanggal: tglBesok, jam: JAM_JEMPUT[2], catatan: "Tolong pisah baju putih",
+      items: [{ jenis: "Kaos", qty: 10 }, { jenis: "Celana pendek", qty: 4 }, { jenis: "Handuk", qty: 2 }], mintaVoucher: false,
+      status: "Menunggu", riwayat: [{ status: "Menunggu", waktu: lalu(0.5) }], alasanTolak: "", notaKode: null,
+    },
     {
       kode: "PSN-001", dibuat: lalu(1), nama: "Wulan", wa: "081234500011",
       layanan: "setrika", perkiraanBerat: 5, parfum: true, cara: "jemput",
       alamat: "Jl. Melati No. 12, dekat masjid", tanggal: tglBesok, jam: JAM_JEMPUT[1], catatan: "Ada 1 jaket tebal",
+      items: [{ jenis: "Kaos", qty: 8 }, { jenis: "Celana panjang", qty: 4 }, { jenis: "Jaket", qty: 1 }], mintaVoucher: false,
       status: "Menunggu", riwayat: [{ status: "Menunggu", waktu: lalu(1) }], alasanTolak: "", notaKode: null,
     },
     {
       kode: "PSN-002", dibuat: lalu(3), nama: "Reza", wa: "081234500012",
       layanan: "express", perkiraanBerat: 2, parfum: false, cara: "antar",
       alamat: "", tanggal: tglBesok, jam: JAM_JEMPUT[0], catatan: "",
+      items: [{ jenis: "Kemeja", qty: 4 }, { jenis: "Celana panjang", qty: 2 }], mintaVoucher: false,
       status: "Diterima", riwayat: [{ status: "Menunggu", waktu: lalu(3) }, { status: "Diterima", waktu: lalu(2) }], alasanTolak: "", notaKode: null,
     },
   ];
@@ -363,6 +409,41 @@ function buatDataContoh() {
       diambil: { waktu: lalu(1, 4), cocok: true, catatan: "" },
     },
   ];
+
+  // riwayat lama rina (4x selesai) buat demo stamp card
+  const lama = (no, hari, layanan, berat, items) => ({
+    kode: "WYW-" + String(no).padStart(3, "0"), nama: "Rina", wa: "081234500001", layanan, berat, parfum: false, antar: false,
+    items, masuk: lalu(hari, 2), status: "Selesai",
+    riwayat: [{ status: "Diterima", waktu: lalu(hari, 2) }, { status: "Selesai", waktu: lalu(hari - 2, 1) }],
+    bayar: { lunas: true, metode: "Tunai", referensi: "", waktu: lalu(hari - 2, 1) },
+    diambil: { waktu: lalu(hari - 2, 1), cocok: true, catatan: "" },
+  });
+  contoh.push(
+    lama(8, 40, "kering", 4, [{ jenis: "Kaos", qty: 10 }, { jenis: "Celana pendek", qty: 3 }]),
+    lama(9, 30, "setrika", 3, [{ jenis: "Kemeja", qty: 5 }, { jenis: "Rok", qty: 2 }]),
+    lama(10, 20, "kering", 5, [{ jenis: "Kaos", qty: 12 }, { jenis: "Handuk", qty: 2 }]),
+    lama(11, 10, "setrika", 3.5, [{ jenis: "Kemeja", qty: 4 }, { jenis: "Celana panjang", qty: 3 }])
+  );
+
+  // pelanggan demo 1: sudah 4 stamp, cucian siap diambil & belum bayar
+  // jadi bisa demo: kirim pengingat -> bayar qris -> serahkan -> dapat voucher
+  const demo = PELANGGAN_DEMO[0];
+  if (demo.wa) {
+    contoh.push({
+      kode: "WYW-012", nama: demo.nama, wa: demo.wa, layanan: "setrika", berat: 4, parfum: true, antar: false,
+      items: [{ jenis: "Kemeja", qty: 5 }, { jenis: "Kaos", qty: 6 }, { jenis: "Celana panjang", qty: 3 }, { jenis: "Kaos kaki (psg)", qty: 2 }],
+      masuk: lalu(2, 1), status: "Siap Diambil",
+      riwayat: [{ status: "Diterima", waktu: lalu(2, 1) }, { status: "Dicuci", waktu: lalu(1, 8) }, { status: "Disetrika", waktu: lalu(1, 2) }, { status: "Siap Diambil", waktu: lalu(0, 3) }],
+      bayar: { lunas: false, metode: null, referensi: "", waktu: null },
+    });
+    [50, 38, 25, 12].forEach((hari, i) => {
+      contoh.push({
+        ...lama(13 + i, hari, i % 2 ? "kering" : "setrika", 3 + i, [{ jenis: "Kaos", qty: 6 + i }, { jenis: "Celana panjang", qty: 2 }]),
+        nama: demo.nama,
+        wa: demo.wa,
+      });
+    });
+  }
 
   // lengkapi harga & field yang belum ada
   return contoh.map((o) => ({ pengingat: [], diambil: null, ...o, ...hitungHarga(o) }));

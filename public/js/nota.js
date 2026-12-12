@@ -41,7 +41,7 @@ async function mulai() {
   if (!hasil) return formLacak("Kode atau 4 digit WhatsApp tidak cocok.");
 
   if (hasil.jenis === "pesanan") tampilPesanan(hasil.data);
-  else tampilNota(hasil.data, hasil.dariPesanan);
+  else await tampilNota(hasil.data, hasil.dariPesanan);
 }
 
 // ---------- pesanan yang belum jadi nota ----------
@@ -70,7 +70,7 @@ function tampilPesanan(p) {
         })
         .join("");
 
-  const h = hitungHarga({ layanan: p.layanan, berat: p.perkiraanBerat, parfum: p.parfum, antar: p.cara === "jemput" });
+  const h = hitungHarga({ layanan: p.layanan, berat: p.perkiraanBerat, parfum: p.parfum, antar: p.cara === "jemput", pakaiVoucher: p.mintaVoucher });
   const pesanWA = encodeURIComponent(`Halo ${NAMA_TOKO}, saya mau tanya soal pesanan ${p.kode}.`);
 
   wadah.innerHTML = `
@@ -92,6 +92,12 @@ function tampilPesanan(p) {
       </section>
 
       <section class="nota-sec">
+        <h3>Pakaian yang kamu daftarkan · ${(p.items || []).reduce((j, i) => j + i.qty, 0)} item</h3>
+        <ul class="info-list">${(p.items || []).map((i) => `<li><span>${escapeHTML(i.jenis)}</span><b>${i.qty}</b></li>`).join("")}</ul>
+        <p class="muted" style="margin-top: 8px">Akan dihitung ulang bersama kurir/kasir.</p>
+      </section>
+
+      <section class="nota-sec">
         <h3>Detail</h3>
         <ul class="info-list">
           <li><span>Layanan</span><b>${l.nama}</b></li>
@@ -99,6 +105,7 @@ function tampilPesanan(p) {
           <li><span>${p.cara === "jemput" ? "Dijemput" : "Antar ke outlet"}</span><b>${tanggalPendek(p.tanggal + "T12:00:00")}, ${p.jam}</b></li>
           ${p.cara === "jemput" ? `<li><span>Alamat</span><b>${escapeHTML(p.alamat)}</b></li>` : ""}
           ${p.catatan ? `<li><span>Catatan</span><b>${escapeHTML(p.catatan)}</b></li>` : ""}
+          ${p.mintaVoucher ? `<li><span>Voucher</span><b>Minta pakai voucher stamp</b></li>` : ""}
         </ul>
         <p class="nota-total" style="margin-top: 10px"><span>Perkiraan</span><span>${rupiah(h.total)}</span></p>
         <p class="muted">Harga final mengikuti hasil timbang di outlet.</p>
@@ -113,7 +120,8 @@ function tampilPesanan(p) {
 }
 
 // ---------- nota lengkap ----------
-function tampilNota(o, dariPesanan) {
+async function tampilNota(o, dariPesanan) {
+  const stamp = await db.stampPelanggan(o.wa);
   const l = LAYANAN[o.layanan];
   const jumlahItem = o.items.reduce((jml, i) => jml + i.qty, 0);
   const posisi = STATUS.indexOf(o.status);
@@ -132,6 +140,17 @@ function tampilNota(o, dariPesanan) {
   let rincianHarga = `<li><span>${l.nama} · ${angka(o.berat)} ${l.satuan}</span><b>${rupiah(o.subtotal)}</b></li>`;
   if (o.parfum) rincianHarga += `<li><span>Parfum premium</span><b>${rupiah(o.biayaParfum)}</b></li>`;
   if (o.antar) rincianHarga += `<li><span>Antar-jemput</span><b>${o.ongkir ? rupiah(o.ongkir) : "Gratis"}</b></li>`;
+  if (o.pakaiVoucher) rincianHarga += `<li><span>Voucher stamp</span><b class="gratis">−${rupiah(o.potongan)}</b></li>`;
+
+  // kartu stamp
+  let lingkaran = "";
+  for (let i = 0; i < STAMP_PER_VOUCHER; i++) {
+    lingkaran += `<span class="${i < stamp.terisi ? "isi" : ""}">${i < stamp.terisi ? '<i class="fa-solid fa-shirt"></i>' : i + 1}</span>`;
+  }
+  const infoStamp =
+    stamp.voucher > 0
+      ? `<p class="stamp-voucher">🎁 Kamu punya <b>${stamp.voucher} voucher</b> cuci kering gratis (maks ${VOUCHER_MAKS_KG} kg). Centang "Pakai voucher" saat pesan berikutnya!</p>`
+      : `<p class="muted">Kumpulkan ${STAMP_PER_VOUCHER - stamp.terisi} stamp lagi untuk voucher cuci kering gratis (maks ${VOUCHER_MAKS_KG} kg). Stamp didapat setiap cucian selesai diambil.</p>`;
 
   let infoAmbil = "";
   if (o.status === "Siap Diambil") {
@@ -180,6 +199,12 @@ function tampilNota(o, dariPesanan) {
         <h3>Rincian pakaian · ${jumlahItem} item</h3>
         <ul class="info-list">${items}</ul>
         <p class="muted" style="margin-top: 8px">Jumlah ini akan dicek ulang bersama kamu saat pengambilan.</p>
+      </section>
+
+      <section class="nota-sec">
+        <h3>Stamp card · ${stamp.terisi}/${STAMP_PER_VOUCHER}</h3>
+        <div class="stamp-card">${lingkaran}</div>
+        ${infoStamp}
       </section>
 
       <section class="nota-sec">

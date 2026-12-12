@@ -1225,6 +1225,71 @@ dialog::backdrop {
   margin: 4px 0 10px;
 }
 
+/* stamp card */
+.stamp-card {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.stamp-card span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px dashed var(--maroon);
+  border-radius: 50%;
+  font-family: var(--font-title);
+  opacity: 0.6;
+}
+
+.stamp-card span.isi {
+  border-style: solid;
+  background: var(--lime);
+  opacity: 1;
+  transform: rotate(-10deg);
+}
+
+.stamp-voucher {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--pink);
+  font-size: 0.9rem;
+}
+
+.stamp-mini {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.stamp-mini i {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--maroon);
+  border-radius: 50%;
+}
+
+.stamp-mini i.isi {
+  background: var(--lime);
+}
+
+.stamp-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--cream);
+  font-size: 0.88rem;
+}
+
+.stamp-info[hidden],
+.cek[hidden] {
+  display: none;
+}
+
 /* print rekap */
 @media print {
   .sidebar,

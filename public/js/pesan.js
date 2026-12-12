@@ -9,6 +9,47 @@ document.getElementById("pilihLayanan").innerHTML = Object.entries(LAYANAN)
 
 document.getElementById("jam").innerHTML = JAM_JEMPUT.map((j) => `<option>${j}</option>`).join("");
 
+document.getElementById("presetPakaian").innerHTML = JENIS_PAKAIAN.map(
+  (j) => `<button type="button" onclick="tambahItem('${j}')">+ ${j}</button>`
+).join("");
+
+// daftar pakaian yang mau dicuci
+let items = [];
+
+function tambahItem(jenis) {
+  const ada = items.find((i) => i.jenis === jenis);
+  if (ada) ada.qty++;
+  else items.push({ jenis, qty: 1 });
+  tampilItem();
+}
+
+function ubahItem(index, arah) {
+  items[index].qty += arah;
+  if (items[index].qty < 1) items.splice(index, 1);
+  tampilItem();
+}
+
+function tampilItem() {
+  document.getElementById("daftarItem").innerHTML = items.length
+    ? items
+        .map(
+          (item, i) => `
+        <li>
+          <b>${item.jenis}</b>
+          <span class="stepper">
+            <button type="button" onclick="ubahItem(${i}, -1)" aria-label="Kurangi">−</button>
+            <input type="number" value="${item.qty}" min="1" onchange="items[${i}].qty = Math.max(1, Number(this.value) || 1); tampilItem()" aria-label="Jumlah ${item.jenis}" />
+            <button type="button" onclick="ubahItem(${i}, 1)" aria-label="Tambah">+</button>
+          </span>
+        </li>`
+        )
+        .join("")
+    : `<li class="kosong">Belum ada. Klik jenis pakaian di atas.</li>`;
+
+  document.getElementById("jumlahItem").textContent = items.reduce((jml, i) => jml + i.qty, 0);
+  if (items.length) document.getElementById("errorItem").hidden = true;
+}
+
 // tanggal paling cepat hari ini
 document.getElementById("tanggal").min = kunciTanggal(new Date());
 document.getElementById("tanggal").value = kunciTanggal(new Date());
@@ -45,7 +86,12 @@ function hitung() {
 
   const jemput = caraDipilih() === "jemput";
   const parfum = document.getElementById("parfum").checked;
-  const h = hitungHarga({ layanan, berat, parfum, antar: jemput });
+
+  // voucher cuma muncul kalau pilih cuci kering
+  document.getElementById("voucherBox").hidden = layanan !== "kering";
+  const pakaiVoucher = layanan === "kering" && document.getElementById("pakaiVoucher").checked;
+
+  const h = hitungHarga({ layanan, berat, parfum, antar: jemput, pakaiVoucher });
 
   document.getElementById("satuan").textContent = l.satuan;
   document.getElementById("total").textContent = rupiah(h.total);
@@ -53,12 +99,13 @@ function hitung() {
   let rincian = `<li><span>${l.nama} · ${angka(berat)} ${l.satuan}</span><span>${rupiah(h.subtotal)}</span></li>`;
   if (parfum) rincian += `<li><span>Parfum premium</span><span>${rupiah(h.biayaParfum)}</span></li>`;
   if (jemput) rincian += `<li><span>Antar-jemput</span><span class="${h.ongkir ? "" : "gratis"}">${h.ongkir ? rupiah(h.ongkir) : "Gratis"}</span></li>`;
+  if (h.potongan) rincian += `<li><span>Voucher stamp*</span><span class="gratis">−${rupiah(h.potongan)}</span></li>`;
   document.getElementById("rincian").innerHTML = rincian;
 
   // alamat cuma perlu kalau dijemput
   document.getElementById("alamatBox").hidden = !jemput;
   document.getElementById("alamat").required = jemput;
-  document.getElementById("judulJadwal").textContent = jemput ? "5. Jadwal jemput" : "5. Rencana datang ke outlet";
+  document.getElementById("judulJadwal").textContent = jemput ? "6. Jadwal jemput" : "6. Rencana datang ke outlet";
 }
 
 form.addEventListener("input", hitung);
@@ -69,9 +116,17 @@ form.addEventListener("change", (e) => {
   hitung();
 });
 hitung();
+tampilItem();
 
 async function kirimPesanan(e) {
   e.preventDefault();
+
+  if (items.length === 0) {
+    document.getElementById("errorItem").hidden = false;
+    document.getElementById("presetPakaian").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+
   const jemput = caraDipilih() === "jemput";
   const wa = document.getElementById("wa").value.trim();
 
@@ -86,6 +141,8 @@ async function kirimPesanan(e) {
     tanggal: document.getElementById("tanggal").value,
     jam: document.getElementById("jam").value,
     catatan: document.getElementById("catatan").value.trim(),
+    items: items.map((i) => ({ ...i })),
+    mintaVoucher: layananDipilih() === "kering" && document.getElementById("pakaiVoucher").checked,
   });
 
   const linkLacak = `nota.html?kode=${pesanan.kode}&t=${empatDigit(wa)}`;

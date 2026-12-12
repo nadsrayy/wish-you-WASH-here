@@ -60,6 +60,12 @@ async function resetData() {
   muatHalaman();
 }
 
+function kartuStamp(terisi) {
+  let isi = "";
+  for (let i = 0; i < STAMP_PER_VOUCHER; i++) isi += `<i class="${i < terisi ? "isi" : ""}"></i>`;
+  return `<span class="stamp-mini">${isi}</span>`;
+}
+
 // ---------- baris order (dipakai di ringkasan & daftar) ----------
 function barisOrder(o) {
   const l = LAYANAN[o.layanan];
@@ -207,6 +213,7 @@ modal.addEventListener("click", (e) => {
 
 async function bukaDetail(kode) {
   const o = await db.cariOrder(kode);
+  const stamp = await db.stampPelanggan(o.wa);
   const l = LAYANAN[o.layanan];
 
   const items = o.items.map((i) => `<li><span>${escapeHTML(i.jenis)}</span><b>${i.qty}</b></li>`).join("");
@@ -234,7 +241,9 @@ async function bukaDetail(kode) {
       <li><span>Pelanggan</span><b>${escapeHTML(o.nama)} · ${escapeHTML(o.wa)}</b></li>
       <li><span>Layanan</span><b>${l.nama} · ${angka(o.berat)} ${l.satuan}</b></li>
       <li><span>Tambahan</span><b>${[o.parfum ? "Parfum" : "", o.antar ? "Antar-jemput" : ""].filter(Boolean).join(", ") || "-"}</b></li>
+      ${o.pakaiVoucher ? `<li><span>Voucher stamp</span><b class="gratis">−${rupiah(o.potongan)}</b></li>` : ""}
       <li><span>Total</span><b>${rupiah(o.total)}</b></li>
+      <li><span>Stamp pelanggan</span><b>${kartuStamp(stamp.terisi)} ${stamp.voucher > 0 ? stamp.voucher + " voucher" : stamp.terisi + "/" + STAMP_PER_VOUCHER}</b></li>
       <li><span>Status</span><span class="badge ${kelasStatus(o.status)}">${o.status}</span></li>
       <li><span>Pembayaran</span><b>${o.bayar.lunas ? `Lunas · ${o.bayar.metode}${o.bayar.referensi ? " (" + escapeHTML(o.bayar.referensi) + ")" : ""}` : "Belum lunas"}</b></li>
       <li><span>Pengingat terkirim</span><b>${o.pengingat.length}x</b></li>
@@ -259,6 +268,7 @@ function bukaWA(nomor, pesan) {
 
 async function kirimNota(kode) {
   const o = await db.cariOrder(kode);
+  const stamp = await db.stampPelanggan(o.wa);
   const l = LAYANAN[o.layanan];
   const rincian = o.items.map((i) => `- ${i.jenis}: ${i.qty}`).join("\n");
 
@@ -268,7 +278,8 @@ async function kirimNota(kode) {
     `Layanan: ${l.nama} · ${angka(o.berat)} ${l.satuan}\n` +
     `Rincian (${totalItem(o)} item):\n${rincian}\n\n` +
     `Total: ${rupiah(o.total)}\n` +
-    `Pembayaran: ${o.bayar.lunas ? "Lunas (" + o.bayar.metode + ")" : "Bayar saat ambil"}\n\n` +
+    `Pembayaran: ${o.bayar.lunas ? "Lunas (" + o.bayar.metode + ")" : "Bayar saat ambil"}\n` +
+    `Stamp card: ${stamp.voucher > 0 ? "kamu punya " + stamp.voucher + " voucher cuci gratis 🎁" : stamp.terisi + "/" + STAMP_PER_VOUCHER + " stamp"}\n\n` +
     `Cek status & bayar online di sini:\n${linkNota(o)}`;
 
   bukaWA(o.wa, pesan);
@@ -418,8 +429,15 @@ async function simpanSerahkan(kode) {
     await db.bayar(kode, metode, document.getElementById("metodeSerahRef").value.trim());
   }
 
+  const sebelum = await db.stampPelanggan(o.wa);
   await db.serahkan(kode, !adaSelisih, catatan);
-  toast(`${kode} selesai diserahkan`);
+  const sesudah = await db.stampPelanggan(o.wa);
+
+  if (sesudah.voucher > sebelum.voucher) {
+    toast(`🎉 ${o.nama} dapat voucher cuci kering gratis!`);
+  } else {
+    toast(`${kode} selesai · stamp ${sesudah.terisi}/${STAMP_PER_VOUCHER}`);
+  }
   bukaDetail(kode);
   muatHalaman();
 }
@@ -441,6 +459,7 @@ function siapkanFormOrder() {
 
   const form = document.getElementById("formOrder");
   form.addEventListener("input", hitungOrder);
+  document.getElementById("oWa").addEventListener("input", cekStampBaru);
   form.addEventListener("change", (e) => {
     if (e.target.name === "layanan") {
       document.getElementById("oBerat").value = LAYANAN[e.target.value].satuan === "pcs" ? 1 : 3;
@@ -500,13 +519,33 @@ function tampilItem() {
   hitungOrder();
 }
 
+let stampBaru = null; // stamp pelanggan yang sedang diinput
+
+async function cekStampBaru() {
+  const wa = document.getElementById("oWa").value.replace(/\D/g, "");
+  stampBaru = wa.length >= 10 ? await db.stampPelanggan(wa) : null;
+  hitungOrder();
+}
+
 function hitungOrder() {
   const layanan = layananBaru();
   const l = LAYANAN[layanan];
   const berat = Math.max(0.5, Number(document.getElementById("oBerat").value) || 1);
   const parfum = document.getElementById("oParfum").checked;
   const antar = document.getElementById("oAntar").checked;
-  const h = hitungHarga({ layanan, berat, parfum, antar });
+
+  // info stamp & voucher
+  const boxStamp = document.getElementById("oStamp");
+  const boxVoucher = document.getElementById("oVoucherBox");
+  boxStamp.hidden = !stampBaru;
+  if (stampBaru) {
+    boxStamp.innerHTML = `${kartuStamp(stampBaru.terisi)} <span>${stampBaru.voucher > 0 ? `<b>Punya ${stampBaru.voucher} voucher!</b>` : `${stampBaru.terisi}/${STAMP_PER_VOUCHER} stamp`}</span>`;
+  }
+  boxVoucher.hidden = !(stampBaru && stampBaru.voucher > 0 && layanan === "kering");
+  if (boxVoucher.hidden) document.getElementById("oVoucher").checked = false;
+  const pakaiVoucher = document.getElementById("oVoucher").checked;
+
+  const h = hitungHarga({ layanan, berat, parfum, antar, pakaiVoucher });
 
   document.getElementById("oSatuan").textContent = l.satuan;
   document.getElementById("oTotal").textContent = rupiah(h.total);
@@ -515,6 +554,7 @@ function hitungOrder() {
   let rincian = `<li><span>${l.nama} · ${angka(berat)} ${l.satuan}</span><span>${rupiah(h.subtotal)}</span></li>`;
   if (parfum) rincian += `<li><span>Parfum premium</span><span>${rupiah(h.biayaParfum)}</span></li>`;
   if (antar) rincian += `<li><span>Antar-jemput</span><span class="${h.ongkir ? "" : "gratis"}">${h.ongkir ? rupiah(h.ongkir) : "Gratis"}</span></li>`;
+  if (h.potongan) rincian += `<li><span>Voucher stamp</span><span class="gratis">−${rupiah(h.potongan)}</span></li>`;
   document.getElementById("oRincian").innerHTML = rincian;
 
   const bayar = document.querySelector('input[name="bayar"]:checked').value;
@@ -539,6 +579,7 @@ async function simpanOrder(e) {
     berat: Number(document.getElementById("oBerat").value),
     parfum: document.getElementById("oParfum").checked,
     antar: document.getElementById("oAntar").checked,
+    pakaiVoucher: document.getElementById("oVoucher").checked,
     items: itemBaru.map((i) => ({ ...i })),
     bayar:
       bayar === "nanti"
@@ -554,6 +595,7 @@ async function simpanOrder(e) {
   // kosongkan form
   document.getElementById("formOrder").reset();
   itemBaru = [];
+  stampBaru = null;
   tampilItem();
 
   bukaModal(
@@ -608,7 +650,7 @@ function barisPesanan(p) {
       </div>
       <div class="order-layanan">
         <p>${l.nama} · ±${angka(p.perkiraanBerat)} ${l.satuan}</p>
-        <p class="muted">${p.cara === "jemput" ? "Jemput" : "Antar sendiri"} · ${tanggalPendek(p.tanggal + "T12:00:00")}, ${p.jam}</p>
+        <p class="muted">${(p.items || []).reduce((j, i) => j + i.qty, 0)} item · ${p.cara === "jemput" ? "Jemput" : "Antar sendiri"} · ${tanggalPendek(p.tanggal + "T12:00:00")}, ${p.jam}</p>
       </div>
       <div class="order-badge">
         <span class="badge st-${p.status.toLowerCase()}">${p.status === "Menunggu" ? "Pesanan baru" : p.status}</span>
@@ -650,9 +692,13 @@ async function detailPesanan(kode) {
       <li><span>Jadwal</span><b>${tanggalPanjang(p.tanggal + "T12:00:00")}, ${p.jam}</b></li>
       ${p.cara === "jemput" ? `<li><span>Alamat</span><b>${escapeHTML(p.alamat)}</b></li>` : ""}
       ${p.catatan ? `<li><span>Catatan</span><b>${escapeHTML(p.catatan)}</b></li>` : ""}
+      ${p.mintaVoucher ? `<li><span>Voucher</span><b>Minta pakai voucher stamp</b></li>` : ""}
       <li><span>Perkiraan biaya</span><b>${rupiah(h.total)}</b></li>
       <li><span>Status</span><b>${p.status}${p.alasanTolak ? " · " + escapeHTML(p.alasanTolak) : ""}</b></li>
     </ul>
+
+    <p class="blok-judul" style="margin-top: 18px">Pakaian dari pelanggan (${(p.items || []).reduce((j, i) => j + i.qty, 0)} item)</p>
+    <ul class="info-list">${(p.items || []).map((i) => `<li><span>${escapeHTML(i.jenis)}</span><b>${i.qty}</b></li>`).join("") || "<li><span>Tidak diisi</span></li>"}</ul>
     <div class="modal-aksi">
       <button class="btn btn-lime" onclick="chatPelanggan('${p.kode}')"><i class="fa-brands fa-whatsapp"></i> Chat Pelanggan</button>
     </div>
@@ -727,6 +773,15 @@ async function prosesPesanan(kode) {
   document.getElementById("oBerat").value = p.perkiraanBerat;
   document.getElementById("oParfum").checked = p.parfum;
   document.getElementById("oAntar").checked = p.cara === "jemput";
+
+  // rincian dari pelanggan, kasir tinggal cocokkan
+  itemBaru = (p.items || []).map((i) => ({ ...i }));
+  tampilItem();
+  await cekStampBaru();
+  if (p.mintaVoucher && !document.getElementById("oVoucherBox").hidden) {
+    document.getElementById("oVoucher").checked = true;
+    hitungOrder();
+  }
 
   document.getElementById("infoProsesKode").textContent = kode;
   document.getElementById("infoProses").hidden = false;

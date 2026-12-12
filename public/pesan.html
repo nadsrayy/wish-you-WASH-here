@@ -57,10 +57,18 @@
             </div>
             <p class="muted" style="margin-top: 6px">Belum tahu? 1 kg kira-kira 4–5 kaos. Berat pasti ditimbang di outlet.</p>
             <label class="cek" style="margin-top: 10px"><input type="checkbox" id="parfum" /> Parfum premium (+Rp1.000 per kg/pcs)</label>
+            <label class="cek" id="voucherBox"><input type="checkbox" id="pakaiVoucher" /> Pakai voucher stamp card <small class="muted">(cuci kering gratis maks 8 kg, dicek kasir)</small></label>
           </div>
 
           <div class="blok">
-            <p class="blok-judul">4. Data kamu</p>
+            <p class="blok-judul">4. Apa saja yang mau dicuci?</p>
+            <p class="muted" style="margin-bottom: 8px">Klik jenis pakaian lalu atur jumlahnya. Nanti dihitung ulang bersama kasir, jadi tidak perlu persis.</p>
+            <div class="preset" id="presetPakaian"></div>
+            <ul class="item-list" id="daftarItem"></ul>
+          </div>
+
+          <div class="blok">
+            <p class="blok-judul">5. Data kamu</p>
             <div class="dua-kolom">
               <div class="field">
                 <label for="nama">Nama</label>
@@ -78,7 +86,7 @@
           </div>
 
           <div class="blok" style="margin-bottom: 0">
-            <p class="blok-judul" id="judulJadwal">5. Jadwal jemput</p>
+            <p class="blok-judul" id="judulJadwal">6. Jadwal jemput</p>
             <div class="dua-kolom">
               <div class="field">
                 <label for="tanggal">Tanggal</label>
@@ -100,7 +108,9 @@
           <p class="muted">Perkiraan biaya</p>
           <p class="total-besar" id="total">Rp0</p>
           <ul class="rincian" id="rincian"></ul>
+          <p style="margin-bottom: 8px"><b id="jumlahItem">0</b> item pakaian</p>
           <p class="muted">Harga final mengikuti hasil timbang. Bayar setelah nota keluar: QRIS, transfer, atau tunai.</p>
+          <p class="pesan-error" id="errorItem" style="margin-top: 12px" hidden>Tambahkan dulu pakaian yang mau dicuci ya.</p>
           <button type="submit" class="btn btn-maroon btn-full" style="margin-top: 16px"><i class="fa-solid fa-paper-plane"></i> Kirim Pesanan</button>
         </aside>
       </form>
