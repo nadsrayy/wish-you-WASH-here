@@ -66,10 +66,13 @@
       </section>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/database.js"></script>
     <script>
       // kalau sudah login, langsung ke dashboard
-      if (db.sesi()) location.href = "dashboard.html";
+      db.sesi().then((s) => {
+        if (s) location.href = "dashboard.html";
+      });
 
       async function prosesLogin(e) {
         e.preventDefault();

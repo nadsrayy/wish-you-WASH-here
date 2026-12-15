@@ -1,8 +1,6 @@
 // dashboard.js
 
-// belum login, balik ke halaman login
-const sesi = db.sesi();
-if (!sesi) location.href = "login.html";
+let sesi = null; // diisi saat halaman dibuka (lihat paling bawah)
 
 let halamanAktif = "ringkasan";
 let filterAktif = "Semua";
@@ -48,8 +46,8 @@ function linkNota(o) {
   return new URL("nota.html", location.href).href + `?kode=${o.kode}&t=${empatDigit(o.wa)}`;
 }
 
-function keluar() {
-  db.keluar();
+async function keluar() {
+  await db.keluar();
   location.href = "login.html";
 }
 
@@ -846,8 +844,24 @@ async function tampilRekap() {
 
 // ---------- mulai ----------
 // jalan cuma kalau sudah login
-if (sesi) {
+// ---------- mulai ----------
+async function mulaiDashboard() {
+  sesi = await db.sesi();
+  if (!sesi) return (location.href = "login.html"); // belum login
+
   siapkanFormOrder();
   tampilItem();
   bukaHalaman("ringkasan");
+
+  // ada pesanan baru / pelanggan lapor bayar -> langsung muncul
+  let jeda;
+  db.dengar((tabel, e) => {
+    clearTimeout(jeda);
+    jeda = setTimeout(() => {
+      if (tabel === "pesanan" && e.eventType === "INSERT") toast(`Pesanan baru dari ${e.new.nama} 🧺`);
+      muatHalaman();
+    }, 400);
+  });
 }
+
+mulaiDashboard();

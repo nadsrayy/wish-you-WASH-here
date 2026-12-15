@@ -41,7 +41,7 @@ async function mulai() {
   if (!hasil) return formLacak("Kode atau 4 digit WhatsApp tidak cocok.");
 
   if (hasil.jenis === "pesanan") tampilPesanan(hasil.data);
-  else await tampilNota(hasil.data, hasil.dariPesanan);
+  else tampilNota(hasil.data, hasil.dariPesanan, hasil.stamp);
 }
 
 // ---------- pesanan yang belum jadi nota ----------
@@ -120,8 +120,7 @@ function tampilPesanan(p) {
 }
 
 // ---------- nota lengkap ----------
-async function tampilNota(o, dariPesanan) {
-  const stamp = await db.stampPelanggan(o.wa);
+function tampilNota(o, dariPesanan, stamp) {
   const l = LAYANAN[o.layanan];
   const jumlahItem = o.items.reduce((jml, i) => jml + i.qty, 0);
   const posisi = STATUS.indexOf(o.status);
@@ -243,7 +242,7 @@ function pilihMetode(metode) {
 }
 
 async function sudahBayar() {
-  await db.laporBayar(kodeNota, modalBayar.dataset.metode);
+  await db.laporBayar(kodeNota, empat, modalBayar.dataset.metode);
   modalBayar.close();
   mulai();
 }

@@ -130,20 +130,32 @@ async function kirimPesanan(e) {
   const jemput = caraDipilih() === "jemput";
   const wa = document.getElementById("wa").value.trim();
 
-  const pesanan = await db.tambahPesanan({
-    nama: document.getElementById("nama").value.trim(),
-    wa,
-    layanan: layananDipilih(),
-    perkiraanBerat: Number(document.getElementById("berat").value),
-    parfum: document.getElementById("parfum").checked,
-    cara: jemput ? "jemput" : "antar",
-    alamat: jemput ? document.getElementById("alamat").value.trim() : "",
-    tanggal: document.getElementById("tanggal").value,
-    jam: document.getElementById("jam").value,
-    catatan: document.getElementById("catatan").value.trim(),
-    items: items.map((i) => ({ ...i })),
-    mintaVoucher: layananDipilih() === "kering" && document.getElementById("pakaiVoucher").checked,
-  });
+  const tombol = e.submitter;
+  if (tombol) tombol.disabled = true;
+
+  let pesanan;
+  try {
+    pesanan = await db.tambahPesanan({
+      nama: document.getElementById("nama").value.trim(),
+      wa,
+      layanan: layananDipilih(),
+      perkiraanBerat: Number(document.getElementById("berat").value),
+      parfum: document.getElementById("parfum").checked,
+      cara: jemput ? "jemput" : "antar",
+      alamat: jemput ? document.getElementById("alamat").value.trim() : "",
+      tanggal: document.getElementById("tanggal").value,
+      jam: document.getElementById("jam").value,
+      catatan: document.getElementById("catatan").value.trim(),
+      items: items.map((i) => ({ ...i })),
+      mintaVoucher: layananDipilih() === "kering" && document.getElementById("pakaiVoucher").checked,
+    });
+  } catch (err) {
+    if (tombol) tombol.disabled = false;
+    const salah = document.getElementById("errorKirim");
+    salah.textContent = "Pesanan gagal dikirim: " + err.message;
+    salah.hidden = false;
+    return;
+  }
 
   const linkLacak = `nota.html?kode=${pesanan.kode}&t=${empatDigit(wa)}`;
   const pesanWA = encodeURIComponent(`Halo ${NAMA_TOKO}, saya baru pesan lewat web dengan kode ${pesanan.kode}.`);

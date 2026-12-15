@@ -48,14 +48,21 @@ Sub-Tema 2: *Economy & Digital Empowerment (UMKM/Ekonomi Kreatif)* · SDG 8 (Dec
 - Login pemilik: `kasir@wywh.id` / `laundry123`
 - Lacak contoh: `WYW-002` + `0002`, atau `PSN-001` + `0011`
 
-> Saat ini data masih disimpan di browser (localStorage) lewat `js/database.js` sebagai mode demo. Tombol **Reset Data Demo** di dashboard mengembalikan data contoh.
+> Data tersimpan di Supabase. Tombol **Reset Data Demo** di dashboard mengembalikan data contoh.
+
+## Keamanan Data
+- Pelanggan **tidak bisa membaca tabel** secara langsung (Row Level Security aktif).
+- Pelanggan hanya bisa memanggil 3 fungsi database: kirim pesanan, lacak, dan lapor bayar. Lacak & lapor bayar wajib **kode + 4 digit akhir WhatsApp**.
+- Semua data pesanan dicek ulang di database (layanan, jumlah pakaian, tanggal), bukan cuma di browser.
+- Dashboard hanya bisa dibuka pemilik yang login lewat Supabase Auth. Pendaftaran akun baru dimatikan.
+- Kunci yang ada di `js/database.js` adalah *anon key* yang memang dibuat untuk publik. *Service role key* tidak pernah dipakai di frontend maupun di repo.
 
 ## Teknologi
 | Bagian | Teknologi |
 |---|---|
 | Frontend | HTML5, CSS3, JavaScript (vanilla) |
-| Backend | Vercel Serverless Functions (JavaScript, folder `api/`) |
-| Database & Auth | Supabase (PostgreSQL + Auth) |
+| Backend & Database | Supabase: PostgreSQL, Row Level Security, fungsi SQL (`supabase/schema.sql`), Realtime |
+| Login pemilik | Supabase Auth |
 | Hosting | Vercel |
 | Font | Google Fonts: Bagel Fat One, Anton, DM Sans |
 | Ikon | Font Awesome 6 |
@@ -68,13 +75,20 @@ wish-you-wash-here/
 │   ├── css/
 │   ├── js/
 │   └── assets/img/
-├── api/             ← BACKEND (serverless function JavaScript)
-├── supabase/        ← skema database (SQL)
+├── supabase/        ← BACKEND: skema database, keamanan & fungsi (SQL)
+│   ├── schema.sql   ← tabel, RLS, fungsi lacak/pesan/bayar
+│   └── seed.sql     ← data contoh + fungsi reset_demo()
 ├── docs/            ← dokumen perencanaan & desain
 ├── .env.example     ← daftar variabel rahasia (tanpa nilai)
 ├── vercel.json
 └── README.md
 ```
+
+## Menyiapkan Database
+1. Buat project di [supabase.com](https://supabase.com).
+2. SQL Editor → jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`.
+3. Authentication → Users → buat akun pemilik. Matikan *Allow new users to sign up*.
+4. Isi `SUPABASE_URL` dan `SUPABASE_KEY` (anon/publishable) di `public/js/database.js`.
 
 ## Menjalankan di Komputer Sendiri
 1. Clone repo: `git clone https://github.com/nadsrayy/wish-you-WASH-here.git`

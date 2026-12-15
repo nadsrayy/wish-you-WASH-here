@@ -111,11 +111,13 @@
           <p style="margin-bottom: 8px"><b id="jumlahItem">0</b> item pakaian</p>
           <p class="muted">Harga final mengikuti hasil timbang. Bayar setelah nota keluar: QRIS, transfer, atau tunai.</p>
           <p class="pesan-error" id="errorItem" style="margin-top: 12px" hidden>Tambahkan dulu pakaian yang mau dicuci ya.</p>
+          <p class="pesan-error" id="errorKirim" style="margin-top: 12px" hidden></p>
           <button type="submit" class="btn btn-maroon btn-full" style="margin-top: 16px"><i class="fa-solid fa-paper-plane"></i> Kirim Pesanan</button>
         </aside>
       </form>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/database.js"></script>
     <script src="js/pesan.js"></script>
   </body>
