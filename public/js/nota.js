@@ -1,15 +1,14 @@
-// nota.js (halaman lacak pembeli)
-// contoh link dari whatsapp: nota.html?kode=WYW-001&t=0001
-// t = 4 digit akhir no. wa, biar orang lain ga bisa intip pesanan
+// halaman lacak
+// t = 4 digit akhir wa, biar ga sembarang orang bisa liat
 
 const wadah = document.getElementById("isiNota");
 const param = new URLSearchParams(location.search);
 const kode = (param.get("kode") || "").toUpperCase();
 const empat = param.get("t") || "";
 
-const REKENING = "BCA 1234567890 a.n. Wish You WASH Here"; // ganti dengan rekening asli
+const REKENING = "BCA 1234567890 a.n. Wish You WASH Here"; // ganti rekening asli
 
-let kodeNota = ""; // nota yang sedang dibuka
+let kodeNota = "";
 
 function formLacak(pesan = "") {
   wadah.innerHTML = `
@@ -44,7 +43,7 @@ async function mulai() {
   else tampilNota(hasil.data, hasil.dariPesanan, hasil.stamp);
 }
 
-// ---------- pesanan yang belum jadi nota ----------
+// pesanan yang belum jadi nota
 function tampilPesanan(p) {
   const l = LAYANAN[p.layanan];
   const ditolak = p.status === "Ditolak";
@@ -119,7 +118,7 @@ function tampilPesanan(p) {
   `;
 }
 
-// ---------- nota lengkap ----------
+// nota lengkap
 function tampilNota(o, dariPesanan, stamp) {
   const l = LAYANAN[o.layanan];
   const jumlahItem = o.items.reduce((jml, i) => jml + i.qty, 0);
@@ -226,7 +225,7 @@ function tampilNota(o, dariPesanan, stamp) {
   document.getElementById("rekening").textContent = REKENING;
 }
 
-// ---------- bayar jarak jauh ----------
+// bayar jarak jauh
 const modalBayar = document.getElementById("modalBayar");
 
 function bukaBayar() {

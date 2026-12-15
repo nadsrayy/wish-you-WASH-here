@@ -1,13 +1,11 @@
--- =========================================================
--- Wish You WASH Here · skema database supabase
--- jalankan sekali di: Supabase > SQL Editor > New query > Run
--- =========================================================
+-- database wish you wash here
+-- jalanin di sql editor supabase
 
--- nomor urut buat kode nota & pesanan
+-- nomor urut kode
 create sequence if not exists orders_no;
 create sequence if not exists pesanan_no;
 
--- ---------- tabel order (nota) ----------
+-- tabel nota
 create table if not exists orders (
   kode text primary key default 'WYW-' || lpad(nextval('orders_no')::text, 3, '0'),
   nama text not null,
@@ -33,7 +31,7 @@ create table if not exists orders (
   masuk timestamptz not null default now()
 );
 
--- ---------- tabel pesanan online (sebelum ditimbang) ----------
+-- tabel pesanan online
 create table if not exists pesanan (
   kode text primary key default 'PSN-' || lpad(nextval('pesanan_no')::text, 3, '0'),
   nama text not null,
@@ -59,10 +57,9 @@ create table if not exists pesanan (
 create index if not exists orders_masuk_idx on orders (masuk desc);
 create index if not exists pesanan_dibuat_idx on pesanan (dibuat desc);
 
--- ---------- keamanan (row level security) ----------
--- pelanggan (anon) TIDAK bisa baca/ubah tabel langsung,
--- cuma lewat fungsi di bawah yang dicek pakai 4 digit wa.
--- pemilik (login) boleh semuanya.
+-- keamanan
+-- pelanggan ga bisa akses tabel langsung, cuma lewat fungsi.
+-- kasir yang login bisa semua.
 revoke all on orders, pesanan from anon;
 revoke all on sequence orders_no, pesanan_no from anon;
 grant select, insert, update, delete on orders, pesanan to authenticated;
@@ -79,8 +76,8 @@ drop policy if exists "pemilik kelola pesanan" on pesanan;
 create policy "pemilik kelola pesanan" on pesanan
   for all to authenticated using (true) with check (true);
 
--- ---------- fungsi bantuan ----------
--- 0812xxx / +62 812xxx -> 62812xxx
+-- bantuan
+-- samain format nomor wa
 create or replace function norm_wa(nomor text)
 returns text language sql immutable as $$
   select case
@@ -90,13 +87,13 @@ returns text language sql immutable as $$
   from (select regexp_replace(coalesce(nomor, ''), '\D', '', 'g') as d) x;
 $$;
 
--- 4 angka terakhir no. wa
+-- 4 digit akhir wa
 create or replace function empat_digit(nomor text)
 returns text language sql immutable as $$
   select right(regexp_replace(coalesce(nomor, ''), '\D', '', 'g'), 4);
 $$;
 
--- stamp card: 5x selesai = 1 voucher, order pakai voucher tidak dapat stamp
+-- hitung stamp, order pakai voucher ga dapat stamp
 create or replace function stamp_pelanggan(p_wa text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
@@ -113,8 +110,8 @@ returns jsonb language sql stable security definer set search_path = public as $
   ) x;
 $$;
 
--- ---------- fungsi untuk pelanggan (tanpa login) ----------
--- kirim pesanan dari pesan.html
+-- fungsi buat pelanggan
+-- pesan dari web
 create or replace function buat_pesanan(d jsonb)
 returns text language plpgsql security definer set search_path = public as $$
 declare
@@ -147,7 +144,7 @@ begin
 end;
 $$;
 
--- lacak pesanan / nota, wajib cocok 4 digit akhir wa
+-- lacak pakai kode + 4 digit wa
 create or replace function lacak(p_kode text, p_empat text)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare
@@ -160,7 +157,7 @@ begin
     select * into p from pesanan where kode = p_kode;
     if p.kode is null or empat_digit(p.wa) <> p_empat then return null; end if;
 
-    -- sudah ditimbang, tampilkan notanya
+    -- udah jadi nota
     if p.nota_kode is not null then
       select * into o from orders where kode = p.nota_kode;
       return jsonb_build_object('jenis', 'order', 'data', to_jsonb(o), 'dariPesanan', p.kode, 'stamp', stamp_pelanggan(o.wa));
@@ -175,7 +172,7 @@ begin
 end;
 $$;
 
--- pelanggan bilang "sudah bayar", kasir tinggal konfirmasi
+-- pelanggan lapor udah bayar
 create or replace function lapor_bayar(p_kode text, p_empat text, p_metode text)
 returns boolean language plpgsql security definer set search_path = public as $$
 begin
@@ -191,12 +188,12 @@ begin
 end;
 $$;
 
--- ---------- hak akses fungsi ----------
+-- izin fungsi
 revoke all on function norm_wa(text), empat_digit(text), stamp_pelanggan(text), buat_pesanan(jsonb), lacak(text, text), lapor_bayar(text, text, text) from public, anon, authenticated;
 grant execute on function buat_pesanan(jsonb), lacak(text, text), lapor_bayar(text, text, text) to anon, authenticated;
 grant execute on function stamp_pelanggan(text) to authenticated;
 
--- ---------- realtime: dashboard langsung tahu kalau ada pesanan baru ----------
+-- realtime buat dashboard
 do $$
 begin
   alter publication supabase_realtime add table pesanan;

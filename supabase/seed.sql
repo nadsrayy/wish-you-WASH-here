@@ -1,10 +1,8 @@
--- =========================================================
--- Wish You WASH Here · data contoh (demo)
--- jalankan SETELAH schema.sql, di SQL Editor > Run
--- tombol "Reset Data Demo" di dashboard memanggil fungsi ini juga
--- =========================================================
+-- data contoh
+-- jalanin setelah schema.sql
+-- dipakai juga sama tombol reset di dashboard
 
--- bantuan: riwayat status -> json
+-- bikin riwayat status
 create or replace function demo_riwayat(st text[], wkt timestamptz[])
 returns jsonb language sql immutable as $$
   select coalesce(jsonb_agg(jsonb_build_object('status', st[i], 'waktu', wkt[i]) order by i), '[]')
@@ -15,7 +13,7 @@ create or replace function reset_demo()
 returns void language plpgsql security definer set search_path = public as $$
 declare
   n timestamptz := now();
-  -- pelanggan demo buat video 
+  -- pelanggan buat video
   demo1_nama text := 'Nadila';
   demo1_wa text := '081246569369';
   demo2_nama text := 'Nimo';
@@ -69,14 +67,14 @@ begin
     jsonb_build_object('lunas', true, 'metode', 'Tunai', 'referensi', '', 'waktu', n - interval '1 day 4 hours'),
     jsonb_build_object('waktu', n - interval '1 day 4 hours', 'cocok', true, 'catatan', '')),
 
-  -- pelanggan demo 1: cucian siap diambil, belum bayar, sudah 4 stamp
+  -- nadila: siap diambil, belum bayar
   ('WYW-012', demo1_nama, demo1_wa, 'setrika', 4, true, false,
     '[{"jenis":"Kemeja","qty":5},{"jenis":"Kaos","qty":6},{"jenis":"Celana panjang","qty":3},{"jenis":"Kaos kaki (psg)","qty":2}]',
     n - interval '2 days 1 hour', 'Siap Diambil',
     demo_riwayat(array['Diterima','Dicuci','Disetrika','Siap Diambil'], array[n - interval '2 days 1 hour', n - interval '1 day 8 hours', n - interval '1 day 2 hours', n - interval '3 hours']),
     '{"lunas":false,"metode":null,"referensi":"","waktu":null}', null);
 
-  -- riwayat lama (sudah selesai): rina 4x, demo 1 4x -> masing-masing 4 stamp
+  -- order lama biar ada stamp
   insert into orders (kode, nama, wa, layanan, berat, items, masuk, status, riwayat, bayar, diambil)
   select
     'WYW-' || lpad(no::text, 3, '0'), nm, w, lay, brt,
@@ -97,7 +95,7 @@ begin
     (16, demo1_nama, demo1_wa, 'kering', 6.0, 12)
   ) as v(no, nm, w, lay, brt, hari);
 
-  -- hitung harga semua order contoh
+  -- hitung harga
   update orders o set
     subtotal = (h.harga * o.berat)::int,
     biaya_parfum = case when o.parfum then 1000 * ceil(o.berat)::int else 0 end,
@@ -115,12 +113,12 @@ begin
   ('PSN-002', 'Reza', '081234500012', 'express', 2, false, 'antar', '', current_date + 1, '08.00 – 10.00', '',
     '[{"jenis":"Kemeja","qty":4},{"jenis":"Celana panjang","qty":2}]', 'Diterima',
     demo_riwayat(array['Menunggu','Diterima'], array[n - interval '3 hours', n - interval '2 hours']), n - interval '3 hours'),
-  -- pelanggan demo 2: pesanan jemput menunggu konfirmasi
+  -- nimo: minta dijemput
   ('PSN-003', demo2_nama, demo2_wa, 'kering', 6, false, 'jemput', 'Jl. Contoh Demo No. 9', current_date + 1, '13.00 – 15.00', 'Tolong pisah baju putih',
     '[{"jenis":"Kaos","qty":10},{"jenis":"Celana pendek","qty":4},{"jenis":"Handuk","qty":2}]', 'Menunggu',
     demo_riwayat(array['Menunggu'], array[n - interval '30 minutes']), n - interval '30 minutes');
 
-  -- nomor berikutnya: WYW-017 & PSN-004
+  -- lanjut dari WYW-017 & PSN-004
   perform setval('orders_no', 16);
   perform setval('pesanan_no', 3);
 end;
@@ -129,5 +127,5 @@ $$;
 revoke all on function reset_demo(), demo_riwayat(text[], timestamptz[]) from public, anon, authenticated;
 grant execute on function reset_demo() to authenticated;
 
--- isi data contoh sekarang
+-- isi datanya
 select reset_demo();

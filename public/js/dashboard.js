@@ -1,13 +1,13 @@
-// dashboard.js
+// dashboard penjual
 
-let sesi = null; // diisi saat halaman dibuka (lihat paling bawah)
+let sesi = null;
 
 let halamanAktif = "ringkasan";
 let filterAktif = "Semua";
 let filterPesanan = "Menunggu";
-let pesananDiproses = null; // kode PSN yang sedang dibuat jadi order
+let pesananDiproses = null; // pesanan yang lagi diproses
 
-// ---------- umum ----------
+// umum
 function bukaHalaman(nama) {
   halamanAktif = nama;
   document.querySelectorAll(".halaman").forEach((h) => (h.hidden = h.id !== "hal-" + nama));
@@ -41,7 +41,7 @@ function totalItem(order) {
   return order.items.reduce((jml, i) => jml + i.qty, 0);
 }
 
-// link nota + 4 digit wa, biar pelanggan langsung bisa buka
+// link nota buat pelanggan
 function linkNota(o) {
   return new URL("nota.html", location.href).href + `?kode=${o.kode}&t=${empatDigit(o.wa)}`;
 }
@@ -64,7 +64,7 @@ function kartuStamp(terisi) {
   return `<span class="stamp-mini">${isi}</span>`;
 }
 
-// ---------- baris order (dipakai di ringkasan & daftar) ----------
+// baris order
 function barisOrder(o) {
   const l = LAYANAN[o.layanan];
   const posisi = STATUS.indexOf(o.status);
@@ -114,7 +114,7 @@ async function majukan(kode) {
   muatHalaman();
 }
 
-// ---------- ringkasan ----------
+// ringkasan
 async function tampilRingkasan() {
   const orders = await db.semuaOrder();
   const hariIni = kunciTanggal(new Date());
@@ -146,11 +146,11 @@ async function tampilRingkasan() {
   const belumLunas = orders.filter((o) => !o.bayar.lunas).reduce((jml, o) => jml + o.total, 0);
   document.getElementById("belumLunas").textContent = rupiah(belumLunas);
 
-  // yang perlu ditindak: siap diambil dulu, lalu belum lunas
+  // siap diambil dulu, baru yang belum lunas
   const perlu = orders.filter((o) => o.status === "Siap Diambil" || (!o.bayar.lunas && o.status !== "Selesai"));
   perlu.sort((a, b) => (a.status === "Siap Diambil" ? -1 : 1) - (b.status === "Siap Diambil" ? -1 : 1));
 
-  // laporan bayar dari pelanggan didahulukan
+  // yang udah lapor bayar paling atas
   perlu.sort((a, b) => (b.bayar.menunggu ? 1 : 0) - (a.bayar.menunggu ? 1 : 0));
 
   const pesananBaru = (await db.semuaPesanan()).filter((p) => p.status === "Menunggu");
@@ -161,7 +161,7 @@ async function tampilRingkasan() {
       : `<p class="kosong">Semua beres! Tidak ada yang perlu ditindak.</p>`;
 }
 
-// ---------- daftar order ----------
+// daftar order
 function buatFilter() {
   const pilihan = ["Semua", ...STATUS, "Belum Lunas"];
   document.getElementById("filterStatus").innerHTML = pilihan
@@ -191,7 +191,7 @@ async function tampilDaftar() {
     : `<p class="kosong">Tidak ada order yang cocok.</p>`;
 }
 
-// ---------- modal ----------
+// modal
 const modal = document.getElementById("modal");
 
 function bukaModal(judul, isi) {
@@ -204,7 +204,7 @@ function tutupModal() {
   modal.close();
 }
 
-// klik di luar kotak = tutup
+// klik luar buat nutup
 modal.addEventListener("click", (e) => {
   if (e.target === modal) tutupModal();
 });
@@ -259,7 +259,7 @@ async function bukaDetail(kode) {
   );
 }
 
-// ---------- whatsapp ----------
+// whatsapp
 function bukaWA(nomor, pesan) {
   window.open(`https://wa.me/${formatWA(nomor)}?text=${encodeURIComponent(pesan)}`, "_blank");
 }
@@ -300,7 +300,7 @@ async function kirimPengingat(kode) {
   muatHalaman();
 }
 
-// ---------- pembayaran ----------
+// pembayaran
 function pilihanMetode(nama, awal = "QRIS") {
   return `
     <div class="pilihan">
@@ -339,7 +339,7 @@ async function simpanBayar(kode) {
   muatHalaman();
 }
 
-// ---------- serah terima + cek jumlah ----------
+// serah terima + cek jumlah
 async function bukaSerahkan(kode) {
   const o = await db.cariOrder(kode);
 
@@ -388,7 +388,7 @@ function isiSemuaCocok() {
   cekJumlah();
 }
 
-// bandingkan jumlah yang dihitung dengan nota
+// cocokin sama nota
 function cekJumlah() {
   const inputs = [...document.querySelectorAll(".cek-item input")];
   let semuaTerisi = true;
@@ -440,7 +440,7 @@ async function simpanSerahkan(kode) {
   muatHalaman();
 }
 
-// ---------- order baru ----------
+// order baru
 let itemBaru = [];
 
 function siapkanFormOrder() {
@@ -517,7 +517,7 @@ function tampilItem() {
   hitungOrder();
 }
 
-let stampBaru = null; // stamp pelanggan yang sedang diinput
+let stampBaru = null;
 
 async function cekStampBaru() {
   const wa = document.getElementById("oWa").value.replace(/\D/g, "");
@@ -532,7 +532,7 @@ function hitungOrder() {
   const parfum = document.getElementById("oParfum").checked;
   const antar = document.getElementById("oAntar").checked;
 
-  // info stamp & voucher
+  // stamp
   const boxStamp = document.getElementById("oStamp");
   const boxVoucher = document.getElementById("oVoucherBox");
   boxStamp.hidden = !stampBaru;
@@ -610,7 +610,7 @@ async function simpanOrder(e) {
   );
 }
 
-// ---------- pesanan masuk ----------
+// pesanan masuk
 async function hitungBadge() {
   const jumlah = (await db.semuaPesanan()).filter((p) => p.status === "Menunggu").length;
   const badge = document.getElementById("badgePesanan");
@@ -759,7 +759,7 @@ async function jemputPesanan(kode) {
   muatHalaman();
 }
 
-// buka form order baru, data pelanggan sudah terisi
+// pindah ke form order, data udah keisi
 async function prosesPesanan(kode) {
   const p = await db.cariPesanan(kode);
   pesananDiproses = kode;
@@ -772,7 +772,7 @@ async function prosesPesanan(kode) {
   document.getElementById("oParfum").checked = p.parfum;
   document.getElementById("oAntar").checked = p.cara === "jemput";
 
-  // rincian dari pelanggan, kasir tinggal cocokkan
+  // pakaian dari pelanggan
   itemBaru = (p.items || []).map((i) => ({ ...i }));
   tampilItem();
   await cekStampBaru();
@@ -791,7 +791,7 @@ function batalProses() {
   document.getElementById("infoProses").hidden = true;
 }
 
-// ---------- rekap harian ----------
+// rekap harian
 async function tampilRekap() {
   const input = document.getElementById("rekapTanggal");
   if (!input.value) input.value = kunciTanggal(new Date());
@@ -842,9 +842,7 @@ async function tampilRekap() {
     : `<p class="kosong">Belum ada pembayaran di tanggal ini.</p>`;
 }
 
-// ---------- mulai ----------
-// jalan cuma kalau sudah login
-// ---------- mulai ----------
+// mulai
 async function mulaiDashboard() {
   sesi = await db.sesi();
   if (!sesi) return (location.href = "login.html"); // belum login
@@ -853,7 +851,7 @@ async function mulaiDashboard() {
   tampilItem();
   bukaHalaman("ringkasan");
 
-  // ada pesanan baru / pelanggan lapor bayar -> langsung muncul
+  // ada data baru, muat ulang
   let jeda;
   db.dengar((tabel, e) => {
     clearTimeout(jeda);

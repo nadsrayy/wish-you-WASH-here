@@ -1,9 +1,7 @@
-// database.js
-// semua urusan data ada di sini, tersambung ke supabase.
-// halaman lain cukup panggil db.namaFungsi()
+// semua data lewat sini (supabase)
 
 const NAMA_TOKO = "Wish You WASH Here";
-const WA_TOKO = "6281234567890"; // ganti dengan nomor laundry
+const WA_TOKO = "6281234567890"; // nomor wa laundry
 const JAM_BUKA = "07.00 – 23.00";
 
 const LAYANAN = {
@@ -20,15 +18,15 @@ const JENIS_PAKAIAN = ["Kaos", "Kemeja", "Celana panjang", "Celana pendek", "Rok
 const ONGKIR = 5000;
 const HARGA_PARFUM = 1000;
 
-// stamp card: 5x cuci selesai = 1 voucher cuci kering gratis maks 8 kg
+// 5x cuci = 1 voucher cuci kering (maks 8 kg)
 const STAMP_PER_VOUCHER = 5;
 const VOUCHER_MAKS_KG = 8;
 
-// status pesanan online (sebelum jadi nota)
+// status pesanan online
 const STATUS_PESANAN = ["Menunggu", "Diterima", "Dijemput", "Diproses"];
 const JAM_JEMPUT = ["08.00 – 10.00", "10.00 – 12.00", "13.00 – 15.00", "15.00 – 17.00", "18.00 – 20.00"];
 
-// ---------- bantuan ----------
+// bantuan
 function rupiah(nilai) {
   return "Rp" + Number(nilai).toLocaleString("id-ID");
 }
@@ -49,20 +47,20 @@ function jamSaja(iso) {
   return new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 }
 
-// yyyy-mm-dd sesuai jam lokal, buat bandingin tanggal
+// buat bandingin tanggal
 function kunciTanggal(iso) {
   const d = new Date(iso);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-// 0812xxx -> 62812xxx
+// 0812 jadi 62812
 function formatWA(nomor) {
   let n = String(nomor).replace(/\D/g, "");
   if (n.startsWith("0")) n = "62" + n.slice(1);
   return n;
 }
 
-// 4 angka terakhir no. wa, dipakai buat verifikasi pelanggan
+// 4 digit akhir wa
 function empatDigit(nomor) {
   return String(nomor).replace(/\D/g, "").slice(-4);
 }
@@ -73,7 +71,7 @@ function escapeHTML(text) {
   return div.innerHTML;
 }
 
-// hitung harga dari data order
+// hitung harga
 function hitungHarga({ layanan, berat, parfum, antar, pakaiVoucher }) {
   const l = LAYANAN[layanan];
   const subtotal = l.harga * berat;
@@ -81,20 +79,20 @@ function hitungHarga({ layanan, berat, parfum, antar, pakaiVoucher }) {
   const gratisOngkir = l.satuan === "pcs" || berat >= 5;
   const ongkir = antar && !gratisOngkir ? ONGKIR : 0;
 
-  // voucher cuma buat cuci kering, maksimal 8 kg
+  // voucher cuma buat cuci kering
   const potongan = pakaiVoucher && layanan === "kering" ? l.harga * Math.min(berat, VOUCHER_MAKS_KG) : 0;
 
   return { subtotal, biayaParfum, ongkir, potongan, total: subtotal + biayaParfum + ongkir - potongan };
 }
 
-// ---------- koneksi supabase ----------
+// koneksi supabase
 const SUPABASE_URL = "https://ymvtpqcwvouhyssogwhz.supabase.co"; 
 const SUPABASE_KEY = "sb_publishable_s6nQspONREZ2_FErrqQc0g_FGl4WGQH"; 
 
 const sb = window.supabase && SUPABASE_URL ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 if (!sb) console.error("Supabase belum diatur: isi SUPABASE_URL dan SUPABASE_KEY di js/database.js");
 
-// kalau supabase kasih error, lempar biar kelihatan di console
+// cek error dari supabase
 function cek({ data, error }) {
   if (error) {
     console.error(error);
@@ -103,7 +101,7 @@ function cek({ data, error }) {
   return data;
 }
 
-// nama kolom di database (snake_case) <-> di javascript (camelCase)
+// nama kolom di database beda sama di js
 const KOLOM_ORDER = {
   kode: "kode", nama: "nama", wa: "wa", layanan: "layanan", berat: "berat", parfum: "parfum", antar: "antar",
   pakaiVoucher: "pakai_voucher", items: "items", subtotal: "subtotal", biayaParfum: "biaya_parfum", ongkir: "ongkir",
@@ -145,9 +143,8 @@ const pesananDariDb = (b) => {
   return p;
 };
 
-// ---------- fungsi yang dipakai halaman ----------
 const db = {
-  // ===== order / nota (khusus pemilik) =====
+  // order
   async semuaOrder() {
     const data = cek(await sb.from("orders").select("*").order("masuk", { ascending: false }));
     return data.map(orderDariDb);
@@ -182,7 +179,7 @@ const db = {
   async majukanStatus(kode) {
     const order = await this.cariOrder(kode);
     const posisi = STATUS.indexOf(order.status);
-    if (posisi >= STATUS.indexOf("Siap Diambil")) return order; // selesai lewat serah terima
+    if (posisi >= STATUS.indexOf("Siap Diambil")) return order; // selesai pas diserahkan
     const baru = STATUS[posisi + 1];
     return this.ubahOrder(kode, {
       status: baru,
@@ -219,7 +216,7 @@ const db = {
     cek(await sb.rpc("reset_demo"));
   },
 
-  // ===== pesanan online =====
+  // pesanan online
   async semuaPesanan() {
     const data = cek(await sb.from("pesanan").select("*").order("dibuat", { ascending: false }));
     return data.map(pesananDariDb);
@@ -239,13 +236,13 @@ const db = {
     return pesananDariDb(cek(await sb.from("pesanan").update(perubahan).eq("kode", kode).select().single()));
   },
 
-  // ===== untuk pelanggan (tanpa login, lewat fungsi di database) =====
+  // buat pelanggan, tanpa login
   async tambahPesanan(data) {
     const kode = cek(await sb.rpc("buat_pesanan", { d: data }));
     return { ...data, kode, status: "Menunggu" };
   },
 
-  // cari pesanan/nota, wajib cocok 4 digit akhir wa
+  // cek kode + 4 digit wa
   async lacak(kode, empat) {
     const hasil = cek(await sb.rpc("lacak", { p_kode: kode, p_empat: String(empat).trim() }));
     if (!hasil) return null;
@@ -257,12 +254,12 @@ const db = {
     };
   },
 
-  // pelanggan bilang "sudah bayar", kasir tinggal cek & konfirmasi
+  // pelanggan klik sudah bayar
   async laporBayar(kode, empat, metode = "QRIS") {
     return cek(await sb.rpc("lapor_bayar", { p_kode: kode, p_empat: String(empat), p_metode: metode }));
   },
 
-  // ===== login pemilik =====
+  // login kasir
   async masuk(email, password) {
     const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
     return !error;
@@ -278,7 +275,7 @@ const db = {
     await sb.auth.signOut();
   },
 
-  // dashboard langsung tahu kalau ada pesanan/order berubah
+  // update otomatis kalau ada data baru
   dengar(callback) {
     sb.channel("perubahan")
       .on("postgres_changes", { event: "*", schema: "public", table: "pesanan" }, (e) => callback("pesanan", e))

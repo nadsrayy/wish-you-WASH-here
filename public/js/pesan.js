@@ -1,4 +1,4 @@
-// pesan.js (pesan laundry tanpa akun)
+// form pesan
 
 const form = document.getElementById("formPesan");
 
@@ -54,7 +54,7 @@ function tampilItem() {
 document.getElementById("tanggal").min = kunciTanggal(new Date());
 document.getElementById("tanggal").value = kunciTanggal(new Date());
 
-// data dari kalkulator di beranda (kalau ada)
+// isian dari kalkulator
 const param = new URLSearchParams(location.search);
 const layananAwal = LAYANAN[param.get("layanan")] ? param.get("layanan") : "setrika";
 form.querySelector(`input[name="layanan"][value="${layananAwal}"]`).checked = true;

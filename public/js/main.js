@@ -118,7 +118,7 @@ const revealObserver = new IntersectionObserver(
 
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
-// ---------- hitung & jemput ----------
+// hitung & jemput
 // harga, ongkir, dan nomor wa ada di database.js
 const nomorWA = WA_TOKO;
 const layanan = LAYANAN;
@@ -232,7 +232,7 @@ form.addEventListener("change", (e) => {
 });
 hitung();
 
-// ---------- label baju ----------
+// label baju
 const labelInfo = {
   cuci30: {
     gambar: "cuci-30.svg",
