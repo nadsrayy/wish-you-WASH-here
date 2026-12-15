@@ -5,7 +5,7 @@
 **Karya untuk Web Application Competition TECHCOMFEST 2027**
 Sub-Tema 2: *Economy & Digital Empowerment (UMKM/Ekonomi Kreatif)* · SDG 8 (Decent Work and Economic Growth)
 
-🔗 **Demo:**  · 🎬 **Video:** 
+🔗 **Demo:*https://wish-you-wash-here-gold.vercel.app*  · 🎬 **Video:** 
 
 ---
 
