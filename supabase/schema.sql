@@ -183,7 +183,6 @@ begin
   where kode = upper(trim(p_kode))
     and empat_digit(wa) = p_empat
     and (bayar ->> 'lunas')::boolean is not true;
-
   return found;
 end;
 $$;
