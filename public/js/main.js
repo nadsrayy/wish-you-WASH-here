@@ -1,10 +1,55 @@
 // menu hp
-function toggleMenu() {
+function toggleMenu(buka) {
   const menu = document.getElementById("mobileMenu");
   const btn = document.getElementById("menuToggle");
+  const aktif = menu.classList.toggle("active", buka);
 
-  menu.classList.toggle("active");
-  btn.classList.toggle("open");
+  btn.classList.toggle("open", aktif);
+  btn.setAttribute("aria-expanded", aktif);
+}
+
+// klik di luar menu / tekan esc = tutup
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#mobileMenu, #menuToggle")) toggleMenu(false);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") toggleMenu(false);
+});
+
+// loading awal
+const preloader = document.getElementById("preloader");
+
+// tunggu font logo kebuka dulu biar ga sempet pake font biasa
+const fontLogo = document.fonts ? document.fonts.load('1em "Bagel Fat One"') : Promise.resolve();
+const tandaiFont = () => document.documentElement.classList.add("font-siap");
+fontLogo.then(tandaiFont, tandaiFont);
+setTimeout(tandaiFont, 2000);
+
+function selesaiLoading() {
+  if (document.body.classList.contains("siap")) return;
+
+  document.body.classList.add("siap");
+  mulaiAnimasi();
+
+  try {
+    sessionStorage.setItem("wywh_intro", "1");
+  } catch (e) {}
+
+  if (preloader) setTimeout(() => preloader.remove(), 1000);
+}
+
+if (!preloader || document.documentElement.classList.contains("tanpa-intro")) {
+  selesaiLoading();
+} else {
+  const mulai = Date.now();
+
+  // minimal 2 detik biar logonya kelihatan
+  window.addEventListener("load", () => {
+    fontLogo.finally(() => setTimeout(selesaiLoading, Math.max(1000, 2000 - (Date.now() - mulai))));
+  });
+  // jaga-jaga kalau internet lemot
+  setTimeout(selesaiLoading, 4500);
 }
 
 // navbar kecil + tombol ke atas
@@ -103,20 +148,36 @@ function escapeHTML(text) {
   return div.innerHTML;
 }
 
-// animasi muncul saat scroll
-const revealObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
+// animasi muncul saat scroll (mirip aos)
+function mulaiAnimasi() {
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
         entry.target.classList.add("show");
         revealObserver.unobserve(entry.target);
-      }
-    });
-  },
-  { threshold: 0.15 }
-);
+      });
+    },
+    { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+  );
 
-document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+  document.querySelectorAll(".reveal").forEach((el) => {
+    // yang satu baris muncul gantian
+    const saudara = [...el.parentElement.children].filter((x) => x.classList.contains("reveal"));
+    const urutan = Math.min(saudara.indexOf(el), 4);
+    el.style.setProperty("--delay", urutan * 0.12 + "s");
+
+    // selesai muncul, balikin ke normal biar efek hover ga telat
+    el.addEventListener("transitionend", function beres(e) {
+      if (e.target !== el || e.propertyName !== "transform") return;
+      el.classList.remove("reveal", "show");
+      el.style.removeProperty("--delay");
+      el.removeEventListener("transitionend", beres);
+    });
+
+    revealObserver.observe(el);
+  });
+}
 
 // hitung & jemput
 // harga, ongkir, dan nomor wa ada di database.js

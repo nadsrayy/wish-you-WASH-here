@@ -20,8 +20,57 @@
 
     <!-- css -->
     <link rel="stylesheet" href="css/style.css" />
+
+    <!-- loading awal cuma sekali per kunjungan -->
+    <script>
+      try {
+        if (sessionStorage.getItem("wywh_intro")) document.documentElement.classList.add("tanpa-intro");
+      } catch (e) {}
+    </script>
+    <noscript><style>.preloader { display: none; } .reveal { opacity: 1; transform: none; }</style></noscript>
   </head>
   <body>
+    <!-- loading awal -->
+    <div class="preloader" id="preloader" aria-hidden="true">
+      <div class="pre-isi">
+        <div class="mesin">
+          <!-- panel atas -->
+          <div class="mesin-panel">
+            <span class="mesin-laci"></span>
+            <span class="mesin-layar">00:16</span>
+            <span class="mesin-lampu"></span>
+            <span class="mesin-kenop"></span>
+          </div>
+
+          <!-- pintu kaca -->
+          <div class="mesin-pintu">
+            <div class="mesin-kaca">
+              <span class="air air-belakang"></span>
+              <div class="tabung">
+                <i class="fa-solid fa-shirt baju b-1"></i>
+                <i class="fa-solid fa-socks baju b-2"></i>
+                <i class="fa-solid fa-shirt baju b-3"></i>
+                <i class="fa-solid fa-vest baju b-4"></i>
+              </div>
+              <span class="air air-depan"></span>
+              <span class="kilau"></span>
+            </div>
+            <span class="mesin-gagang"></span>
+          </div>
+
+          <span class="mesin-kaki kaki-kiri"></span>
+          <span class="mesin-kaki kaki-kanan"></span>
+
+          <span class="pre-gelembung g1"></span>
+          <span class="pre-gelembung g2"></span>
+          <span class="pre-gelembung g3"></span>
+          <span class="pre-gelembung g4"></span>
+        </div>
+        <p class="logo pre-logo"><span class="logo-bubble"></span>Wish You <span class="logo-accent">WASH</span> Here</p>
+        <div class="pre-bar"><span></span></div>
+      </div>
+    </div>
+
     <!-- top bar -->
     <div class="topbar">
       <div class="topbar-track">
@@ -59,7 +108,7 @@
           <li><a href="login.html" class="nav-login" aria-label="Masuk pemilik"><i class="fa-regular fa-user"></i></a></li>
         </ul>
 
-        <button class="menu-toggle" id="menuToggle" aria-label="Menu" onclick="toggleMenu()">
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu" onclick="toggleMenu()">
           <span></span><span></span><span></span>
         </button>
       </nav>
@@ -111,7 +160,7 @@
             </figure>
           </div>
 
-          <h1 class="hero-title reveal">Cucian Bersih, Hati Senang</h1>
+          <h1 class="hero-title reveal" data-anim="zoom">Cucian Bersih, Hati Senang</h1>
           <p class="hero-sub reveal">Jumlah pakaian tercatat. Nota ke WhatsApp. Status bisa dicek kapan saja.</p>
 
           <div class="hero-actions reveal">
@@ -144,17 +193,17 @@
           <h2 class="section-title title-cream reveal">Bersih, Rapi, Tepat Jumlah</h2>
 
           <div class="feature-grid">
-            <article class="wavy-card card-cream reveal">
+            <article class="wavy-card card-cream reveal" data-anim="putar">
               <span class="card-icon"><i class="fa-solid fa-shirt"></i></span>
               <h3>Jumlah<br />Tercatat</h3>
               <p>Setiap kaos, celana, dan kaos kaki dihitung saat masuk dan dicek ulang saat diambil.</p>
             </article>
-            <article class="wavy-card card-lime reveal">
+            <article class="wavy-card card-lime reveal" data-anim="putar">
               <span class="card-icon"><i class="fa-solid fa-receipt"></i></span>
               <h3>Nota ke<br />WhatsApp</h3>
               <p>Nota digital langsung terkirim, jadi tidak ada lagi kertas nota yang hilang.</p>
             </article>
-            <article class="wavy-card card-sky reveal">
+            <article class="wavy-card card-sky reveal" data-anim="putar">
               <span class="card-icon"><i class="fa-solid fa-bell"></i></span>
               <h3>Status &amp;<br />Pengingat</h3>
               <p>Pantau prosesnya lewat nomor nota dan terima pengingat saat cucian siap diambil.</p>
@@ -177,7 +226,7 @@
             <button type="button" class="chip" onclick="fillNota('PSN-001', '0011')">PSN-001</button>
           </p>
 
-          <form class="check-form reveal" onsubmit="checkStatus(event)">
+          <form class="check-form reveal" data-anim="kiri" onsubmit="checkStatus(event)">
             <input id="notaInput" type="text" placeholder="WYW-001 / PSN-001" aria-label="Kode pesanan atau nomor nota" autocomplete="off" required />
             <input id="empatInput" type="text" class="input-empat" placeholder="4 digit WA" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" aria-label="4 digit terakhir WhatsApp" required />
             <button type="submit" class="btn btn-maroon">Cek</button>
@@ -186,7 +235,7 @@
           <div id="statusResult" class="status-result" aria-live="polite"></div>
         </div>
 
-        <div class="check-visual">
+        <div class="check-visual reveal" data-anim="kanan">
           <span class="bubble b5"></span>
           <span class="bubble b6"></span>
           <div class="receipt">
@@ -210,26 +259,26 @@
           <p class="eyebrow reveal">Daftar harga</p>
           <h2 class="section-title reveal">Harga Bersahabat</h2>
           <div class="price-grid">
-            <article class="price-card reveal">
+            <article class="price-card reveal" data-anim="zoom">
               <span class="price-icon bg-sky"><i class="fa-solid fa-wind"></i></span>
               <p class="price-name">Cuci Kering</p>
               <p class="price-value">Rp6.000<span>/kg</span></p>
               <p>Dicuci, dikeringkan, dilipat rapi. Selesai 2 hari.</p>
             </article>
-            <article class="price-card price-featured reveal">
+            <article class="price-card price-featured reveal" data-anim="zoom">
               <span class="price-label">Paling dipilih</span>
               <span class="price-icon bg-cream"><i class="fa-solid fa-shirt"></i></span>
               <p class="price-name">Cuci Setrika</p>
               <p class="price-value">Rp7.000<span>/kg</span></p>
               <p>Lengkap sampai disetrika dan diberi pewangi. Selesai 2 hari.</p>
             </article>
-            <article class="price-card reveal">
+            <article class="price-card reveal" data-anim="zoom">
               <span class="price-icon bg-lime"><i class="fa-solid fa-bolt"></i></span>
               <p class="price-name">Express 6 Jam</p>
               <p class="price-value">Rp12.000<span>/kg</span></p>
               <p>Butuh cepat? Masuk pagi, sore sudah bisa diambil.</p>
             </article>
-            <article class="price-card reveal">
+            <article class="price-card reveal" data-anim="zoom">
               <span class="price-icon bg-pink"><i class="fa-solid fa-bed"></i></span>
               <p class="price-name">Bed Cover</p>
               <p class="price-value">Rp20.000<span>/pcs</span></p>
@@ -245,10 +294,10 @@
           <p class="eyebrow reveal">Gampang banget</p>
           <h2 class="section-title reveal">Cara Kerjanya</h2>
           <ol class="step-list">
-            <li class="reveal"><span>1</span><h3>Pesan / Antar</h3><p>Pesan jemput lewat web atau bawa langsung ke outlet. Cucian ditimbang dan dihitung per item.</p></li>
-            <li class="reveal"><span>2</span><h3>Terima Nota</h3><p>Nota berisi rincian item dan total dikirim ke WhatsApp-mu.</p></li>
-            <li class="reveal"><span>3</span><h3>Pantau</h3><p>Cek status cucian kapan saja dengan nomor nota.</p></li>
-            <li class="reveal"><span>4</span><h3>Ambil</h3><p>Dapat pengingat saat siap. Jumlah dicek ulang sebelum diserahkan.</p></li>
+            <li class="reveal" data-anim="pop"><span>1</span><h3>Pesan / Antar</h3><p>Pesan jemput lewat web atau bawa langsung ke outlet. Cucian ditimbang dan dihitung per item.</p></li>
+            <li class="reveal" data-anim="pop"><span>2</span><h3>Terima Nota</h3><p>Nota berisi rincian item dan total dikirim ke WhatsApp-mu.</p></li>
+            <li class="reveal" data-anim="pop"><span>3</span><h3>Pantau</h3><p>Cek status cucian kapan saja dengan nomor nota.</p></li>
+            <li class="reveal" data-anim="pop"><span>4</span><h3>Ambil</h3><p>Dapat pengingat saat siap. Jumlah dicek ulang sebelum diserahkan.</p></li>
           </ol>
         </div>
       </section>
@@ -256,17 +305,17 @@
       <!-- info outlet -->
       <section class="outlet">
         <div class="container outlet-grid">
-          <article class="info-card reveal">
+          <article class="info-card reveal" data-anim="kiri">
             <i class="fa-regular fa-clock info-icon"></i>
             <h3>Jam Buka</h3>
             <p>Setiap hari<br /><b>07.00 – 23.00</b></p>
           </article>
-          <article class="info-card info-tomato reveal">
+          <article class="info-card info-tomato reveal" data-anim="zoom">
             <i class="fa-solid fa-truck-fast info-icon"></i>
             <h3>Antar-Jemput</h3>
             <p>Gratis radius 2 km<br /><b>minimal 5 kg</b></p>
           </article>
-          <article class="info-card reveal">
+          <article class="info-card reveal" data-anim="kanan">
             <i class="fa-solid fa-wallet info-icon"></i>
             <h3>Pembayaran</h3>
             <p>QRIS · Tunai · Transfer<br /><b>bayar saat antar / ambil</b></p>
@@ -281,7 +330,7 @@
           <h2 class="section-title title-cream reveal">Hitung &amp; Pesan</h2>
 
           <form class="hitung-grid" id="hitungForm" onsubmit="lanjutPesan(event)">
-            <div class="hitung-card reveal">
+            <div class="hitung-card reveal" data-anim="kiri">
               <p class="field-label">1. Pilih layanan</p>
               <div class="pilihan">
                 <label><input type="radio" name="layanan" value="kering" /><span>Cuci Kering</span></label>
@@ -305,7 +354,7 @@
 
             </div>
 
-            <div class="hasil-card reveal" aria-live="polite">
+            <div class="hasil-card reveal" data-anim="kanan" aria-live="polite">
               <p class="hasil-label">Estimasi biaya</p>
               <p class="hasil-total" id="total">Rp28.000</p>
               <ul class="rincian" id="rincian"></ul>
@@ -325,7 +374,7 @@
           <h2 class="section-title reveal">Kenali Label Bajumu</h2>
 
           <div class="label-wrap">
-            <div class="label-grid reveal">
+            <div class="label-grid reveal" data-anim="kiri">
               <button type="button" class="label-btn active" onclick="pilihLabel(this, 'cuci30')"><img src="assets/img/label/cuci-30.svg" alt="" width="64" height="64" /><span>Cuci 30°</span></button>
               <button type="button" class="label-btn" onclick="pilihLabel(this, 'janganCuci')"><img src="assets/img/label/jangan-cuci.svg" alt="" width="64" height="64" /><span>Jangan dicuci</span></button>
               <button type="button" class="label-btn" onclick="pilihLabel(this, 'pemutih')"><img src="assets/img/label/boleh-pemutih.svg" alt="" width="64" height="64" /><span>Boleh pemutih</span></button>
@@ -336,7 +385,7 @@
               <button type="button" class="label-btn" onclick="pilihLabel(this, 'dryClean')"><img src="assets/img/label/dry-clean.svg" alt="" width="64" height="64" /><span>Dry clean</span></button>
             </div>
 
-            <div class="label-info reveal" id="labelInfo" aria-live="polite"></div>
+            <div class="label-info reveal" data-anim="kanan" id="labelInfo" aria-live="polite"></div>
           </div>
         </div>
       </section>
@@ -378,7 +427,7 @@
         <span class="bubble b7"></span>
         <span class="bubble b8"></span>
         <div class="container cta-inner">
-          <h2 class="cta-title reveal">Cucian numpuk?<br />Sini, kami cucikan!</h2>
+          <h2 class="cta-title reveal" data-anim="zoom">Cucian numpuk?<br />Sini, kami cucikan!</h2>
           <div class="cta-actions reveal">
             <a href="https://wa.me/6281234567890?text=Halo%20Wish%20You%20WASH%20Here%2C%20saya%20mau%20laundry" target="_blank" class="btn btn-cream">
               <i class="fa-brands fa-whatsapp"></i> Chat WhatsApp
