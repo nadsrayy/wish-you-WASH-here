@@ -99,8 +99,8 @@ wish-you-wash-here/
 ## Kredit Aset
 - Font: Google Fonts (SIL Open Font License)
 - Ikon: Font Awesome Free (CC BY 4.0 / SIL OFL / MIT)
-- Ilustrasi laundry: Canva Elements
-- Nota dan favicon dibuat sendiri dengan CSS/SVG
+- Ilustrasi laundry dan logo mesin cuci (favicon): Canva Elements
+- Nota dan animasi loading dibuat sendiri dengan CSS
 
 ## Penggunaan AI
 AI digunakan sebagai asisten pemrograman. Seluruh kode telah dipahami, diuji, dan dapat dipertanggungjawabkan oleh pembuat.
