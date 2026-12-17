@@ -32,7 +32,6 @@
 - [Coba Sendiri](#coba-sendiri)
 - [Keamanan Data](#keamanan-data)
 - [Teknologi](#teknologi)
-- [Struktur Database](#struktur-database)
 - [Struktur Folder](#struktur-folder)
 - [Menjalankan di Komputer Sendiri](#menjalankan-di-komputer-sendiri)
 - [Dampak untuk UMKM](#dampak-untuk-umkm)
@@ -147,45 +146,6 @@ flowchart TD
 | Font | Google Fonts: Bagel Fat One, Anton, DM Sans |
 | Ikon | Font Awesome 6 |
 
-## Struktur Database
-```mermaid
-erDiagram
-    PESANAN |o--o| ORDERS : "diproses menjadi nota"
-    PESANAN {
-        text kode PK "PSN-xxx"
-        text nama
-        text wa
-        text layanan
-        numeric perkiraan_berat
-        text cara "jemput / antar"
-        text alamat
-        date tanggal
-        text jam
-        jsonb items "jenis dan jumlah pakaian"
-        boolean minta_voucher
-        text status
-        jsonb riwayat
-        text nota_kode FK
-    }
-    ORDERS {
-        text kode PK "WYW-xxx"
-        text nama
-        text wa
-        text layanan
-        numeric berat
-        boolean parfum
-        boolean antar
-        boolean pakai_voucher
-        jsonb items
-        integer total
-        text status
-        jsonb riwayat
-        jsonb bayar "lunas, metode, laporan bayar"
-        jsonb pengingat
-        jsonb diambil "hasil cek jumlah"
-    }
-```
-Fungsi database untuk pelanggan: `buat_pesanan`, `lacak`, `lapor_bayar`. Untuk pemilik: `stamp_pelanggan`, `reset_demo`. Lihat `supabase/schema.sql`.
 
 ## Struktur Folder
 ```
