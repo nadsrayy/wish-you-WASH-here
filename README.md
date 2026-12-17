@@ -42,7 +42,7 @@
 ---
 
 ## Video Demo
-🎬 **Tonton di sini:** (menyusul)
+🎬 **Tonton di sini:** https://drive.google.com/drive/folders/1F26LZIgSHDThTG5DNhxx2FMJvZFel1_X?usp=drive_link
 
 🔗 **Coba langsung:** https://wish-you-wash-here-gold.vercel.app
 
