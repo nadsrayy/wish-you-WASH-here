@@ -185,7 +185,6 @@ const nomorWA = WA_TOKO;
 const layanan = LAYANAN;
 const ongkirJemput = ONGKIR;
 const hargaParfum = HARGA_PARFUM;
-
 const form = document.getElementById("hitungForm");
 
 function kodeLayanan() {
